@@ -260,17 +260,14 @@ Check(c) ==
 ```tla
 Commit(c) ==
 /\ workerPC[c] = "audit"
-/\ IF ~Fixed \/ remaining > 0
-   THEN /\ remaining' = remaining - 1
-        /\ booked' = booked \cup {c}
-        /\ reply' = [reply EXCEPT ![c] = "ok"]
-   ELSE /\ UNCHANGED <<remaining, booked>>
-        /\ reply' = [reply EXCEPT ![c] = "full"]
+/\ remaining' = remaining - 1
+/\ booked' = booked \cup {c}
+/\ reply' = [reply EXCEPT ![c] = "ok"]
 /\ workerPC' = [workerPC EXCEPT ![c] = "done"]
 /\ UNCHANGED <<requests, clientPC, result>>
 ```
 
-**Speaker notes:** Commit resumes from audit. Fixed = FALSE has no fresh stock guard: this is the bug. Fixed = TRUE performs the post-audit check in the same action as the update.
+**Speaker notes:** This is the commit extracted from `starter.py`: audit resumes, stock decreases, the client is booked, and `ok` is published. There is no post-audit stock guard. The `Fixed` comparison belongs only to the repair slide; it is not part of the extracted model.
 
 ## 19. Receive
 
@@ -468,7 +465,7 @@ replies[client].put_nowait(outcome)
 
 **Speaker notes:** Excerpt of the post-audit repair. The initial availability check remains in the complete program. This is atomic only relative to other tasks on the one event loop with no await in the check/update span. A multi-process database deployment requires a different argument.
 
-## 32. One model change
+## 32. Repair comparison: one model change
 
 **Timing:** 102–105
 
@@ -483,7 +480,7 @@ Commit(c) ==
           ELSE ... preserve stock, publish full ...
 ```
 
-**Speaker notes:** This slide is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: `~` is not; `\/` is or; `IF ... THEN ... ELSE ...` is an expression; `...` marks elided actions.
+**Speaker notes:** This is the repair comparison, not the extracted model. It adds a post-audit guard through the reference model's `Fixed` switch; the extracted `Commit` on slide 18 has no such switch. This is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: `~` is not; `\/` is or; `IF ... THEN ... ELSE ...` is an expression; `...` marks elided actions.
 
 ## 33. The same schedule after repair
 

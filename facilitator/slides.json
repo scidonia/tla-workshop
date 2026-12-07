@@ -318,9 +318,9 @@
   {
     "title": "Commit",
     "body": "",
-    "code": "Commit(c) ==\n/\\ workerPC[c] = \"audit\"\n/\\ IF ~Fixed \\/ remaining > 0\n   THEN /\\ remaining' = remaining - 1\n        /\\ booked' = booked \\cup {c}\n        /\\ reply' = [reply EXCEPT ![c] = \"ok\"]\n   ELSE /\\ UNCHANGED <<remaining, booked>>\n        /\\ reply' = [reply EXCEPT ![c] = \"full\"]\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<requests, clientPC, result>>",
+    "code": "Commit(c) ==\n/\\ workerPC[c] = \"audit\"\n/\\ remaining' = remaining - 1\n/\\ booked' = booked \\cup {c}\n/\\ reply' = [reply EXCEPT ![c] = \"ok\"]\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<requests, clientPC, result>>",
     "table": null,
-    "notes": "Commit resumes from audit. Fixed = FALSE has no fresh stock guard: this is the bug. Fixed = TRUE performs the post-audit check in the same action as the update.",
+    "notes": "This is the commit extracted from starter.py: audit resumes, stock decreases, the client is booked, and ok is published. There is no post-audit stock guard. The Fixed comparison belongs only to the repair slide; it is not part of the extracted model.",
     "time": "TLA+ excerpt",
     "accent": false
   },
@@ -517,11 +517,11 @@
     "accent": false
   },
   {
-    "title": "One model change",
+    "title": "Repair comparison: one model change",
     "body": "Fixed = FALSE preserves the bug.\nFixed = TRUE checks stock at commit.",
     "code": "Commit(c) ==\n    /\\ workerPC[c] = \"audit\"\n    /\\ IF ~Fixed \\/ remaining > 0\n          THEN ... reserve and publish ok ...\n          ELSE ... preserve stock, publish full ...",
     "table": null,
-    "notes": "This slide is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: ~ is not; \\/ is or; IF ... THEN ... ELSE ... is an expression; ... marks elided actions.",
+    "notes": "This is the repair comparison, not the extracted model. It adds a post-audit guard through the reference model's Fixed switch; the extracted Commit on slide 18 has no such switch. This is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: ~ is not; \\/ is or; IF ... THEN ... ELSE ... is an expression; ... marks elided actions.",
     "time": "102\u2013105",
     "accent": false
   },
