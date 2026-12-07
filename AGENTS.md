@@ -2,7 +2,7 @@
 
 ## Toolchain
 
-Run Python and TLC commands through the nix dev shell:
+Run Python and TLC commands through the nix dev shell when it is available:
 
 ```sh
 nix develop -c <command>
