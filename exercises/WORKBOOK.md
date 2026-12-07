@@ -38,17 +38,9 @@ Every product span in the inventory should map to a TLA+ action; every critical-
 
 Deliverable: completed inventory, model and mapping, with at least two explicit abstraction assumptions.
 
-## Exercise 3: read the counterexample (15 minutes)
+The facilitator walks through the TLC counterexample next; it is not a separate workbook exercise.
 
-```sh
-python3 tools/run_tlc.py buggy
-```
-
-Find the first state violating `NoOversell`. Read backwards until you find both workers in the audit phase. Translate the trace into Python operations. Explain why TLC can stop before clients consume replies. Does that weaken the finding?
-
-Deliverable: a trace explanation, the failing invariant, and a code reproduction. A screenshot of red output alone is not enough.
-
-## Exercise 4: repair both artifacts (15 minutes)
+## Exercise 3: repair both artifacts (15 minutes)
 
 Edit a copy of `starter.py`. Keep the asynchronous audit. Make the final availability check and reservation indivisible on the specified event loop. Ensure rejection still publishes `full`.
 
