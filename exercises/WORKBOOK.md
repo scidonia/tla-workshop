@@ -19,22 +19,22 @@ Deliverable: a four-row interleaving and one sentence explaining why the sequent
 
 ## Exercise 2: extract the implementation (20 minutes)
 
-First use `INVENTORY_PROMPT.md` to produce the shared-state, suspension-point and critical-window tables. Then use `LLM_PROMPT.md`, or construct the same model manually. Fill in:
+First use `INVENTORY_PROMPT.md` to produce its four tables: state and channels, scheduling sites, atomic spans, and critical windows. Then use `LLM_PROMPT.md`, or construct the same model manually. Fill in this mapping table, citing the inventory IDs:
 
-| Python entity or operation | TLA+ representation | Guard / atomicity explanation |
-|---|---|---|
-| Shared inventory | | |
-| Request queue | | |
-| Reply queue | | |
-| Client send | | |
-| Server dispatch | | |
-| Availability branch | | |
-| Audit completion and reservation | | |
-| Client receive | | |
+| Python entity or operation | Inventory ID(s) | TLA+ representation | Guard / atomicity explanation |
+|---|---|---|---|
+| Shared inventory | | | |
+| Request queue | | | |
+| Reply queue | | | |
+| Client send | | | |
+| Server dispatch | | | |
+| Availability branch | | | |
+| Audit completion and reservation | | | |
+| Client receive | | | |
 
-The draft must preserve the branch decision across audit. Review it with `MODEL_REVIEW.md`. At minute 75 the facilitator supplies `models/Reservation.tla` so all pairs can continue even if their generated model has syntax errors.
+Every product span in the inventory should map to a TLA+ action; every critical-window ID should be accounted for in the model review. The draft must preserve the branch decision across audit. Review it with `MODEL_REVIEW.md`. At minute 75 the facilitator supplies `models/Reservation.tla` so all pairs can continue even if their generated model has syntax errors.
 
-Deliverable: model plus mapping, with at least two explicit abstraction assumptions.
+Deliverable: completed inventory, model and mapping, with at least two explicit abstraction assumptions.
 
 ## Exercise 3: read the counterexample (15 minutes)
 
