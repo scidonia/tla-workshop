@@ -33,11 +33,14 @@ What outcomes should the server permit?
 Property | Requirement
 --- | ---
 No overselling | Bookings never exceed capacity
-Stock | Remaining tickets never become negative
-Replies | An ok reply corresponds to a booking
-Progress | Every request eventually gets a reply*
+Nonnegative stock | Remaining tickets never become negative
+Accounting | Remaining + bookings = capacity
+Honest replies | An ok reply corresponds to a booking
+Justified rejection | A full reply means no tickets remain
+One outcome | At most one reply and one ticket per client
+Progress* | Every request eventually gets a reply*
 
-**Speaker notes:** SPEC.md contains the full contract, including accounting and justified rejection. Distinguish safety from eventual response. Do not promise completion without environmental assumptions.
+**Speaker notes:** This lists S1-S6 and P1. The formal Spec and invariants follow on slides 15 and 16. Distinguish safety from eventual response. Do not promise completion without environmental assumptions.
 
 ## 4. Today’s investigation
 
@@ -169,23 +172,9 @@ Give each critical window a witness and cite the row IDs.
 
 **Speaker notes:** Use STAGE1_INVENTORY_PROMPT.md with SPEC.md and code/starter.py. Pairs can build the four tables by hand or with an LLM. Have them point from their trace to a source span and carry the completed inventory into Stage 2 after the break.
 
-## 13. Concurrency as a state transition system
+## 13. Notation for this workshop
 
-**Timing:** 45–50
-
-**Visual:** `facilitator/images/state-diamond.svg` (state graph) and `facilitator/images/interleaving-lattice.svg` (six paths); the deck embeds the PNG renders.
-
-A state is an assignment; a transition is one task's step; a schedule is a path.
-
-Each step: guard `x > 0`; `x' = x - 1`. Both paths finish at `x = 0`.
-
-Two tasks, two steps each: six paths; three tasks: 90; five: 113,400.
-
-**Speaker notes:** A state assigns values to shared and local variables. A transition is one task's next step. Every A or B step here is enabled only when x > 0 and updates x' = x - 1, so it reads the previous x. Starting at x = 2, each task decrements once; both paths finish at x = 0, but the intermediate state records who went first. The lattice is a separate scheduling example: two tasks with two steps each have six orders; three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. Turn to Send for a worked action. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md
-
-## 14. Notation for this workshop
-
-**Timing:** 50–51
+**Timing:** 45–46
 
 Notation | Read it as
 --- | ---
@@ -201,9 +190,23 @@ Append(q, c), Head(q), Tail(q) | FIFO sequence operations
 
 **Speaker notes:** Read the table left to right. `!` in `EXCEPT` marks the update path, not negation; negation is `~`. `EXCEPT` builds a new function and does not mutate. `\E` is "there exists"; `\A` is "for all". `IF ... THEN ... ELSE ...` is an expression. `Cardinality(S)` counts a finite set. `<<a, b>>` is a tuple, used by `UNCHANGED <<x, y>>`. `[Next]_vars` means a `Next` step or a stutter step. `LET x == e IN P` introduces a local definition. `#` means not equal; `\cup` is set union; `\subseteq` is subset. A guard is a conjunct that must hold for the action to be enabled; a disabled action is not an error. Source: https://learntla.com/
 
+## 14. Concurrency as a state transition system
+
+**Timing:** 46–50
+
+**Visual:** `facilitator/images/state-diamond.svg` (state graph) and `facilitator/images/interleaving-lattice.svg` (six paths); the deck embeds the PNG renders.
+
+A state is an assignment; a transition is one task's step; a schedule is a path.
+
+Each step: guard `x > 0`; `x' = x - 1`. Both paths finish at `x = 0`.
+
+Two tasks, two steps each: six paths; three tasks: 90; five: 113,400.
+
+**Speaker notes:** A state assigns values to shared and local variables. A transition is one task's next step. Every A or B step here is enabled only when x > 0 and updates x' = x - 1, so it reads the previous x. Starting at x = 2, each task decrements once; both paths finish at x = 0, but the intermediate state records who went first. The lattice is a separate scheduling example: two tasks with two steps each have six orders; three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. Turn to Send for a worked action. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md
+
 ## 15. Next and Spec
 
-**Timing:** 51–52
+**Timing:** 50–51
 
 ```tla
 Done == \A c \in Clients : clientPC[c] = "done"
@@ -218,7 +221,7 @@ Spec == Init /\ [][Next]_vars
 
 ## 16. Invariants
 
-**Timing:** 52–53
+**Timing:** 51–53
 
 ```tla
 TypeOK ==
@@ -256,7 +259,7 @@ Send(c) ==
                    workerPC, reply, result>>
 ```
 
-**Speaker notes:** Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 14 for lookup. Break at 55 and resume at 60.
+**Speaker notes:** Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 13 for lookup. Break at 55 and resume at 60.
 
 ## 18. Exercise 2: draft the model
 

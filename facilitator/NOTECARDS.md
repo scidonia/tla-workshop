@@ -73,7 +73,7 @@ answer point.
 
 - Start Exercise 2. Open the Stage 1 prompt, spec and starter. Allow five minutes for the four tables.
 - Ask for the source span and scheduling site behind one row of the Python trace.
-- Use the state diamond and lattice on slide 13, then the notation on slide 14, Spec on 15 and invariants on 16. Read Send on slide 17 together. Find its guard, updates and unchanged variables.
+- Use the notation on slide 13, then the state diamond and lattice on slide 14, Spec on 15 and invariants on 16. Read Send on slide 17 together. Find its guard, updates and unchanged variables.
 
 ## Card 5 — 55–60, break
 
@@ -104,7 +104,7 @@ answer point.
 ## Card 10 — 120–165, slides 34–37 and appendix
 
 - Invite questions on the trace, model fidelity and applications. Open the fairness, lock or extension slide if the topic comes up.
-- For lookup, slide 14 has the notation, 15 Spec, 16 invariants; 38 the model state, 39 dispatch, and 40 receipt.
+- For lookup, slide 13 has the notation, 15 Spec, 16 invariants; 38 the model state, 39 dispatch, and 40 receipt.
 
 ## If something fails
 

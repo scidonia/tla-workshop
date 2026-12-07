@@ -31,19 +31,31 @@
         "Bookings never exceed capacity"
       ],
       [
-        "Stock",
+        "Nonnegative stock",
         "Remaining tickets never become negative"
       ],
       [
-        "Replies",
+        "Accounting",
+        "Remaining + bookings = capacity"
+      ],
+      [
+        "Honest replies",
         "An ok reply corresponds to a booking"
       ],
       [
-        "Progress",
+        "Justified rejection",
+        "A full reply means no tickets remain"
+      ],
+      [
+        "One outcome",
+        "At most one reply and one ticket per client"
+      ],
+      [
+        "Progress*",
         "Every request eventually gets a reply*"
       ]
     ],
-    "notes": "SPEC.md contains the full contract, including accounting and justified rejection. Distinguish safety from eventual response. Do not promise completion without environmental assumptions.",
+    "notes": "This lists S1-S6 and P1. The formal Spec and invariants follow on slides 15 and 16. Distinguish safety from eventual response; do not promise completion without environmental assumptions.",
     "time": "05\u201308",
     "accent": false
   },
@@ -205,19 +217,6 @@
     "accent": true
   },
   {
-    "title": "Concurrency as a state transition system",
-    "body": "A state is an assignment; a transition is one task's step; a schedule is a path.\n\nEach step: guard x > 0; x' = x - 1. Both paths finish at x = 0.\n\nTwo tasks, two steps each: six paths; three tasks: 90; five: 113,400.",
-    "code": null,
-    "table": null,
-    "images": [
-      "images/state-diamond.png",
-      "images/interleaving-lattice.png"
-    ],
-    "notes": "A state assigns values to shared and local variables. A transition is one task's next step. Every A or B step here is enabled only when x > 0 and updates x' = x - 1, so it reads the previous x. Starting at x = 2, each task decrements once; both paths finish at x = 0, but the intermediate state records who went first. The lattice is a separate scheduling example: two tasks with two steps each have six orders; three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. Turn to Send for a worked action. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md",
-    "time": "45\u201350",
-    "accent": false
-  },
-  {
     "title": "Notation for this workshop",
     "body": "",
     "code": null,
@@ -264,7 +263,20 @@
       ]
     ],
     "notes": "Read the table left to right. `!` in `EXCEPT` marks the update path, not negation; negation is `~`. `EXCEPT` builds a new function and does not mutate. `\\E` means there exists; `\\A` means for all. `IF ... THEN ... ELSE ...` is an expression. `Cardinality(S)` counts a finite set. `<<a, b>>` is a tuple, used by `UNCHANGED <<x, y>>`. `[Next]_vars` means a `Next` step or a stutter step. `LET x == e IN P` introduces a local definition. `#` means not equal; `\\cup` is set union; `\\subseteq` is subset. A guard is a conjunct that must hold for the action to be enabled; a disabled action is not an error. Source: https://learntla.com/",
-    "time": "50\u201351",
+    "time": "45\u201346",
+    "accent": false
+  },
+  {
+    "title": "Concurrency as a state transition system",
+    "body": "A state is an assignment; a transition is one task's step; a schedule is a path.\n\nEach step: guard x > 0; x' = x - 1. Both paths finish at x = 0.\n\nTwo tasks, two steps each: six paths; three tasks: 90; five: 113,400.",
+    "code": null,
+    "table": null,
+    "images": [
+      "images/state-diamond.png",
+      "images/interleaving-lattice.png"
+    ],
+    "notes": "A state assigns values to shared and local variables. A transition is one task's next step. Every A or B step here is enabled only when x > 0 and updates x' = x - 1, so it reads the previous x. Starting at x = 2, each task decrements once; both paths finish at x = 0, but the intermediate state records who went first. The lattice is a separate scheduling example: two tasks with two steps each have six orders; three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. Turn to Send for a worked action. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md",
+    "time": "46\u201350",
     "accent": false
   },
   {
@@ -273,7 +285,7 @@
     "code": "Done == \\A c \\in Clients : clientPC[c] = \"done\"\nFinish == Done /\\ UNCHANGED vars\nNext == Dispatch \\/\n        (\\E c \\in Clients : Send(c) \\/ Check(c) \\/\n         Commit(c) \\/ Receive(c)) \\/ Finish\nSpec == Init /\\ [][Next]_vars",
     "table": null,
     "notes": "Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.",
-    "time": "51\u201352",
+    "time": "50\u201351",
     "accent": false
   },
   {
@@ -282,7 +294,7 @@
     "code": "TypeOK ==\n/\\ remaining \\in (-Cardinality(Clients))..Capacity\n/\\ booked \\subseteq Clients\n/\\ requests \\in Seq(Clients)\n/\\ Len(requests) <= Cardinality(Clients)\n/\\ clientPC \\in [Clients -> {\"ready\", \"waiting\", \"done\"}]\n/\\ workerPC \\in [Clients -> {\"idle\", \"check\", \"audit\", \"done\"}]\n/\\ reply \\in [Clients -> {\"empty\", \"ok\", \"full\"}]\n/\\ result \\in [Clients -> {\"none\", \"ok\", \"full\"}]\n\nNoOversell == Cardinality(booked) <= Capacity\nStockNonnegative == remaining >= 0\nAccounting == remaining + Cardinality(booked) = Capacity\nReplySound == \\A c \\in Clients :\n  (reply[c] = \"ok\" \\/ result[c] = \"ok\") => c \\in booked\nFullWhenExhausted == \\A c \\in Clients :\n  (reply[c] = \"full\" \\/ result[c] = \"full\") => remaining <= 0",
     "table": null,
     "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
-    "time": "52\u201353",
+    "time": "51\u201353",
     "accent": false
   },
   {
@@ -290,7 +302,7 @@
     "body": "",
     "code": "Send(c) ==\n    /\\ clientPC[c] = \"ready\"\n    /\\ requests' = Append(requests, c)\n    /\\ clientPC' =\n           [clientPC EXCEPT ![c] = \"waiting\"]\n    /\\ UNCHANGED <<remaining, booked,\n                   workerPC, reply, result>>",
     "table": null,
-    "notes": "Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 14 for lookup. Break at 55 and resume at 60.",
+    "notes": "Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 13 for lookup. Break at 55 and resume at 60.",
     "time": "53\u201355",
     "accent": false
   },

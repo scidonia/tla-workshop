@@ -27,7 +27,7 @@ Participants will be able to reproduce a check-then-act race, identify suspensio
 | 110–120 | 10 | Bounds, transfer and exit exercise | 31–33 | Qualify the finite check |
 | 120–165 | 45 | Questions and optional examples | 34–37; appendix 38–40 | Apply the method to participants' systems |
 
-Exercise 2 uses 20 minutes of pair work across the break: five for inventory, eight for drafting and seven for review. At minute 75, supply the reference even if a draft has syntax errors. Slides 14–16 cover notation, Spec and invariants; slides 38–40 give further model detail.
+Exercise 2 uses 20 minutes of pair work across the break: five for inventory, eight for drafting and seven for review. At minute 75, supply the reference even if a draft has syntax errors. Slides 13, 15 and 16 cover notation, Spec and invariants; slide 14 is the state-transition diagram; slides 38–40 give further model detail.
 
 ## Pedagogical choices
 

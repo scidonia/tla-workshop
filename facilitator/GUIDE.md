@@ -33,7 +33,7 @@ sequenceDiagram
 
 ## 40–55: inventory first, then one worked action
 
-Start Exercise 2 on slide 12. Give pairs five minutes with STAGE1_INVENTORY_PROMPT.md, SPEC.md and starter.py. Trace the check events to their source and fill the four inventory tables. Use the state graph on slide 13, then the notation, Spec and invariants on slides 14–16. Read Send and its guard, updates and frame on slide 17. Ask pairs to locate Send in their inventory. Slide 14 is the notation lookup. Break at 55.
+Start Exercise 2 on slide 12. Give pairs five minutes with STAGE1_INVENTORY_PROMPT.md, SPEC.md and starter.py. Trace the check events to their source and fill the four inventory tables. Use the notation on slide 13, the state graph on slide 14, Spec on slide 15 and invariants on slide 16. Read Send and its guard, updates and frame on slide 17. Ask pairs to locate Send in their inventory. Slide 13 is the notation lookup. Break at 55.
 
 ## 60–80: draft, review, then release the reference
 
