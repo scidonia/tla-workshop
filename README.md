@@ -29,7 +29,7 @@ Do not clone the repository with the `reference` branch or copy the working dire
 1. Read `SETUP.md` and run the preflight commands.
 2. Read `SPEC.md` as the product requirement, before inspecting the solution.
 3. Start learners on `code/starter.py` and `exercises/WORKBOOK.md`.
-4. `code/reservation.py` includes buggy and fixed modes for Python comparison and regression tests.
+4. `code/reservation.py` is the buggy reference; the repaired comparison is on `reference`.
 5. The reference TLA+ model, TLC runner, TLC evidence, facilitator guide, slides, and outline are on the `reference` branch.
 
 ### First demonstration
@@ -37,11 +37,10 @@ Do not clone the repository with the `reference` branch or copy the working dire
 ```sh
 python3 code/starter.py --schedule sequential
 python3 code/starter.py --schedule forced
-python3 code/reservation.py --mode fixed --schedule forced
 python3 -m unittest discover -s code -v
 ```
 
-Sequential execution gives one success and one rejection. Forced concurrent execution of the starter gives two successes and stock -1. The repaired implementation gives exactly one success, with either client as the winner. On the `reference` branch, `python3 tools/run_tlc.py all` rejects the buggy model and completes the configured fixed checks.
+Sequential execution gives one success and one rejection. Forced concurrent execution of the starter gives two successes and stock -1. The repaired implementation and fixed TLC comparison are on the `reference` branch; do not use them before the exercise. On `reference`, `python3 tools/run_tlc.py all` rejects the buggy model and completes the configured fixed checks.
 
 ### Contents
 
@@ -51,8 +50,8 @@ Sequential execution gives one success and one rejection. Forced concurrent exec
 | `SETUP.md` | Cross-platform setup and preflight |
 | `tools/setup_tla.py` | Downloads and verifies the pinned TLC jar without Nix |
 | `code/starter.py` | Learner implementation with the bug, no fix included |
-| `code/reservation.py` | Runnable reference with buggy/fixed modes |
-| `code/test_reservation.py` | Regression and deterministic schedule tests |
+| `code/reservation.py` | Runnable buggy reference; repaired comparison is on `reference` |
+| `code/test_reservation.py` | Bug regression tests; repaired tests are on `reference` |
 | `exercises/WORKBOOK.md` | Exercises, hints and worksheet |
 | `exercises/INVENTORY_PROMPT.md` | Stage-1 shared-state and suspension-point inventory prompt |
 | `exercises/LLM_PROMPT.md` | Stage-2 TLA+ extraction prompt |

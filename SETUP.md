@@ -44,7 +44,6 @@ python3 --version
 java -version
 python3 code/starter.py --schedule sequential
 python3 code/starter.py --schedule forced
-python3 code/reservation.py --mode fixed --schedule forced
 python3 -m unittest discover -s code -v
 ```
 

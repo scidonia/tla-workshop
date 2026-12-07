@@ -44,16 +44,9 @@ The facilitator walks through the TLC counterexample next; it is not a separate 
 
 Edit a copy of `starter.py`. Keep the asynchronous audit. Make the final availability check and reservation indivisible on the specified event loop. Ensure rejection still publishes `full`.
 
-In the reference model, the `Fixed` switch enables the repaired commit guard. Inspect the actual changed action; do not just trust the name.
+The repaired reference lives on the `reference` branch; do not open it until after you have proposed a patch.
 
-```sh
-python3 code/reservation.py --mode fixed --schedule forced
-python3 tools/run_tlc.py fixed
-python3 tools/run_tlc.py fixed-3clients
-python3 -m unittest discover -s code -v
-```
-
-Run the forced demo on your edited starter as well: the reference regression suite tests `reservation.py`, not your edited file. Count replies and stock; do not test which client wins.
+Run the forced demo on your edited starter as well: the reference regression suite is on `reference`, not this branch. Count replies and stock; do not test which client wins.
 
 Deliverable: patch, successful run of your patch under the forced schedule, and TLC result for the repaired model.
 
