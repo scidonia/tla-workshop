@@ -196,11 +196,15 @@
     "accent": false
   },
   {
-    "title": "TLA+: states and actions",
-    "body": "A state assigns values to variables.\n\nAn action relates a state to its possible next states.\n\nTLC explores reachable states and checks the invariants.",
+    "title": "Concurrency as a state transition system",
+    "body": "A state is an assignment; a transition is one task's step; a schedule is a path.\n\nTwo tasks, one step each: two paths to x = 2. Two tasks, two steps each: six paths; three tasks: 90; five: 113,400.",
     "code": null,
     "table": null,
-    "notes": "Avoid teaching all of temporal logic. Explain that actions are predicates rather than imperative functions. TLC checks the finite configured model. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md",
+    "images": [
+      "images/state-diamond.png",
+      "images/interleaving-lattice.png"
+    ],
+    "notes": "A state assigns values to shared and local variables. A transition is one task's next step. A schedule is a path through the state graph. The diamond shows two schedules with the same final x = 2 but different intermediate states. The lattice counts schedules for two tasks with two steps each: six paths. Three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. The next slides give the notation and actions. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md",
     "time": "40\u201343",
     "accent": false
   },
