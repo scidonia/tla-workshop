@@ -12,25 +12,21 @@ This is the `main` participant and LLM task branch. The reference TLA+ model, TL
 - Optional: Nix with flakes, which provides Python, Java, and the pinned jar.
 - Optional: VS Code with the TLA+ extension. CLI commands below are the reference route.
 
-This repository does not commit `tools/tla2tools.jar`. With Nix, `nix develop` sets `TLA_JAR` to the pinned TLA+ tools 1.7.4 jar from nixpkgs. Without Nix, download the jar into `tools/tla2tools.jar` and verify its hash. On the `reference` branch, the runner also honours an absolute `TLA_JAR` path; other versions may report different counts or traces.
+This repository does not commit `tools/tla2tools.jar`. With Nix, `nix develop` sets `TLA_JAR` to the pinned TLA+ tools 1.7.4 jar from nixpkgs. Without Nix, run `python3 tools/setup_tla.py` to download and verify the jar into `tools/tla2tools.jar`. On the `reference` branch, the runner also honours an absolute `TLA_JAR` path; other versions may report different counts or traces.
 
-To download the pinned jar:
+## Without Nix
+
+Install Python 3.11+ and Java 11+. From the repository root:
 
 ```sh
-curl -L --fail https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o tools/tla2tools.jar
-(cd tools && sha256sum -c TLC-SHA256.txt)
+python3 tools/setup_tla.py
 ```
 
-On macOS, use `(cd tools && shasum -a 256 -c TLC-SHA256.txt)`.
-
-PowerShell:
-
-```powershell
-Invoke-WebRequest https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -OutFile tools/tla2tools.jar
-(Get-FileHash tools/tla2tools.jar -Algorithm SHA256).Hash
-```
-
-The expected SHA-256 is in `tools/TLC-SHA256.txt`.
+The script downloads the pinned TLA+ tools v1.7.4 jar to
+`tools/tla2tools.jar`, verifies the SHA-256 from `tools/TLC-SHA256.txt`, and
+prints the path. It uses Python's standard library; no Nix, curl or wget is
+required. Re-running is safe; use `--force` to replace a corrupt jar. For a
+mirror, pass `--url <url>`; the pinned hash is still checked.
 
 ## Preflight
 
@@ -40,7 +36,8 @@ With Nix:
 nix develop
 ```
 
-Then, inside the shell (or with Python, Java, and the jar available):
+Without Nix, run `python3 tools/setup_tla.py` once. Then, inside the shell (or
+in a normal shell with Python, Java, and the jar available):
 
 ```sh
 python3 --version

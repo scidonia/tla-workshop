@@ -7,7 +7,7 @@ We operate a tiny ticket reservation service. Two clients compete for one ticket
 
 The core is a real, runnable **in-process message-passing client/server**, using Python's standard library. It deliberately excludes sockets, HTTP and a database to keep the code/model correspondence visible. An HTTP version is a follow-up, not a hidden prerequisite.
 
-Run the commands from the repository root. With Nix, `nix develop` provides Python, Java, and the pinned TLC jar and sets `TLA_JAR`. Without Nix, follow `SETUP.md` to install Python and Java and fetch the pinned jar.
+Run the commands from the repository root. With Nix, `nix develop` provides Python, Java, and the pinned TLC jar and sets `TLA_JAR`. Without Nix, run `python3 tools/setup_tla.py` once to download and verify the pinned jar, then use Python and Java directly; see `SETUP.md`.
 
 ## Branches
 
@@ -49,6 +49,7 @@ Sequential execution gives one success and one rejection. Forced concurrent exec
 |---|---|
 | `SPEC.md` | Product requirements and environment assumptions |
 | `SETUP.md` | Cross-platform setup and preflight |
+| `tools/setup_tla.py` | Downloads and verifies the pinned TLC jar without Nix |
 | `code/starter.py` | Learner implementation with the bug, no fix included |
 | `code/reservation.py` | Runnable reference with buggy/fixed modes |
 | `code/test_reservation.py` | Regression and deterministic schedule tests |
