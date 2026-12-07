@@ -12,7 +12,10 @@ p.add_argument("case", choices=["buggy", "fixed", "fixed-3clients", "live", "all
 args = p.parse_args()
 jar = Path(os.environ.get("TLA_JAR", str(root / "tools" / "tla2tools.jar"))).resolve()
 if not jar.is_file():
-    sys.exit("Missing TLC jar. Follow SETUP.md or set TLA_JAR to an absolute path.")
+    sys.exit(
+        "Missing TLC jar. Run `python3 tools/setup_tla.py`, "
+        "or set TLA_JAR to an absolute path."
+    )
 cases = ["buggy", "fixed", "fixed-3clients", "live"] if args.case == "all" else [args.case]
 for case in cases:
     with tempfile.TemporaryDirectory(prefix="tla-tlc-") as metadir:

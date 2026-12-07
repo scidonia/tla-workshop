@@ -9,8 +9,9 @@ nix develop -c <command>
 ```
 
 The shell provides Python 3.12, Java 21, and `TLA_JAR` pointing at the pinned
-TLA+ tools 1.7.4 jar from nixpkgs. Outside Nix, `SETUP.md` documents the
-Python, Java, and jar-download route.
+TLA+ tools 1.7.4 jar from nixpkgs. Outside Nix, run
+`python3 tools/setup_tla.py` once to download and verify the pinned jar, then
+use Python and Java directly; `SETUP.md` documents the no-Nix preflight.
 
 ## Tests
 
@@ -20,6 +21,8 @@ Python, Java, and jar-download route.
   `nix develop -c python3 -m unittest discover -s code -v`
 - Run all TLC configurations:
   `nix develop -c python3 tools/run_tlc.py all`
+- Without Nix, after `python3 tools/setup_tla.py`, use `python3` and `java`
+  directly; the same Python and TLC commands apply.
 - Run both through the flake check:
   `nix build .#checks.<system>.default` (for example
   `nix build .#checks.x86_64-linux.default`)
