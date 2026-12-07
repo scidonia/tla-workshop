@@ -46,7 +46,8 @@ Sequential execution gives one success and one rejection. Forced concurrent exec
 | `models/*.cfg` | Buggy, fixed, larger and optional liveness cases |
 | `tools/run_tlc.py` | Runs TLC and recognises expected success/failure |
 | `exercises/WORKBOOK.md` | Exercises, hints and worksheet |
-| `exercises/LLM_PROMPT.md` | Reusable extraction prompt |
+| `exercises/INVENTORY_PROMPT.md` | Stage-1 shared-state and suspension-point inventory prompt |
+| `exercises/LLM_PROMPT.md` | Stage-2 TLA+ extraction prompt |
 | `exercises/MODEL_REVIEW.md` | Semantic review checklist and scoring rubric |
 | `facilitator/GUIDE.md` | Teaching script, answers, troubleshooting and Q&A |
 | `facilitator/MAPPING.md` | Code/action mapping and abstraction justification |
