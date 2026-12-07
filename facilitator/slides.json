@@ -402,11 +402,11 @@
     "accent": false
   },
   {
-    "title": "Exercise 3: run TLC",
+    "title": "Walkthrough: run TLC",
     "body": "Find the first bad state.\nThen work backwards to both successful checks.",
     "code": "python3 tools/run_tlc.py buggy\n\nError: Invariant NoOversell is violated.",
     "table": null,
-    "notes": "Actual result from evidence/tlc-buggy.txt. The runner regards this failure as expected. Show the raw log so learners see control state, channels and bookings rather than only the error line.",
+    "notes": "Actual result from evidence/tlc-buggy.txt. The runner regards this failure as expected. Show the raw log so learners see control state, channels and bookings rather than only the error line. This is a facilitator walkthrough, not a separate workbook exercise.",
     "time": "80\u201384",
     "accent": true
   },
@@ -454,7 +454,7 @@
     "accent": false
   },
   {
-    "title": "Exercise 4: repair the boundary",
+    "title": "Exercise 3: repair the boundary",
     "body": "Keep the asynchronous audit.\n\nCheck current stock after it returns.\n\nPerform the check and update without suspension.",
     "code": null,
     "table": null,

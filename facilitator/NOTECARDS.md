@@ -103,7 +103,8 @@ answer point.
 
 ## Card 7 — 80–95, slides 22–24
 
-- Say: run TLC; find first bad state; work backwards to both checks.
+- Say: walk through the TLC result; this is a facilitator demo, not a separate workbook exercise.
+- Say: find first bad state; work backwards to both checks.
 - Open: Buggy config; TLC runner; TLC buggy log; Trace.
 - Run: `python3 tools/run_tlc.py buggy` on `reference`.
 - Ask: where did each handler check? where did it commit? why are both replies `ok`?
@@ -112,7 +113,7 @@ answer point.
 
 ## Card 8 — 95–110, slides 25–28
 
-- Say: keep the audit; recheck stock after it returns; check and update without suspension.
+- Say: Exercise 3. Keep the audit; recheck stock after it returns; check and update without suspension.
 - Open: Fixed handler; Commit in reference model; Guide repair section.
 - Run: `python3 code/reservation.py --mode fixed --schedule forced`;
   `python3 -m unittest discover -s code -v`;

@@ -294,7 +294,7 @@ Client consumes reply | Receive(c)
 
 **Speaker notes:** Supply the reference now so all pairs can progress. Explain the abstraction of dispatcher scheduling and audit completion. It is not a mechanically verified translation. The test gate is not part of the reference service model.
 
-## 22. Exercise 3: run TLC
+## 22. Walkthrough: run TLC
 
 **Timing:** 80–84
 
@@ -307,7 +307,7 @@ python3 tools/run_tlc.py buggy
 Error: Invariant NoOversell is violated.
 ```
 
-**Speaker notes:** Actual result from evidence/tlc-buggy.txt. The runner regards this failure as expected. Show the raw log so learners see control state, channels and bookings rather than only the error line.
+**Speaker notes:** Actual result from evidence/tlc-buggy.txt. The runner regards this failure as expected. Show the raw log so learners see control state, channels and bookings rather than only the error line. This is a facilitator walkthrough, not a separate workbook exercise.
 
 ## 23. The checker finds the stale decisions
 
@@ -335,7 +335,7 @@ Review extra model schedules before accepting other findings.
 
 **Speaker notes:** The abstract scheduler permits more orders than the concrete Python ready queue in some places. We demonstrate this relevant failure in code. This is not a proof of exact trace correspondence, and not every future model counterexample is automatically a real implementation bug.
 
-## 25. Exercise 4: repair the boundary
+## 25. Exercise 3: repair the boundary
 
 **Timing:** 95–99
 

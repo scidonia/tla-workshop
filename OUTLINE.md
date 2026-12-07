@@ -18,8 +18,8 @@ Participants will be able to reproduce a check-then-act race, identify suspensio
 | 40–55 | 15 | TLA+ essentials and state mapping | 12–16 | Write one guarded transition |
 | 55–60 | 5 | Break | 17 | — |
 | 60–80 | 20 | Exercise 2: extract and review a model | 18–21 | Annotated code-to-model mapping |
-| 80–95 | 15 | Exercise 3: TLC and counterexample | 22–24 | Explain both stale checks |
-| 95–110 | 15 | Exercise 4: repair code and model | 25–28 | Same schedule fails before, passes after |
+| 80–95 | 15 | Facilitator walkthrough: TLC counterexample | 22–24 | Explain both stale checks |
+| 95–110 | 15 | Exercise 3: repair code and model | 25–28 | Same schedule fails before, passes after |
 | 110–120 | 10 | Bounds, transfer and exit exercise | 29–31 | Correctly qualify the result |
 | 120–165 | 45 | Questions and optional deeper examples | 32–35 | Apply the method to participants' systems |
 

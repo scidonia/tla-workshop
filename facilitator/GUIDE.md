@@ -2,7 +2,7 @@
 
 ## Before the room arrives
 
-Run every command in SETUP.md. Keep the terminal font readable. Open starter.py, SPEC.md and Reservation.tla. Keep the reference fixed implementation closed until exercise 4. Save a clean copy before learners edit. The two hours assumes pre-installed tools, not a live install party.
+Run every command in SETUP.md. Keep the terminal font readable. Open starter.py, SPEC.md and Reservation.tla. Keep the reference fixed implementation closed until Exercise 3 (the repair exercise). Save a clean copy before learners edit. The two hours assumes pre-installed tools, not a live install party.
 
 ## 00–10: start with the obligation
 
@@ -28,11 +28,11 @@ Use Send as the first complete example. Then show Check and Commit separately. A
 
 Use the fixed extraction prompt with code and specification only. Each pair marks guard boundaries before asking an LLM. Pairs with no model access use the mapping worksheet. Review generated actions before running TLC. Look especially for invented fresh availability checks and an atomic Reserve action. Parser errors are normal; semantic drift during a syntax fix is the more consequential risk. Supply the reference at minute 75.
 
-## 80–95: read a trace
+## 80–95: TLC walkthrough
 
 Run the buggy configuration. Find the violating state, identify the last successful operation, and trace back to both checks. A counterexample is an execution explanation, not simply a red status. Require the link to the forced Python run. Exact trace order may differ between TLC versions or search settings.
 
-## 95–110: repair and compare
+## 95–110: Exercise 3 — repair and compare
 
 Let pairs propose repairs first. The provided fix performs a fresh availability check after audit and immediately updates shared stock. There is no await in that critical span. Keep the initial check as an optional fast path. Run identical forced scheduling before and after. Check fixed.cfg and fixed-3clients.cfg. Tests assert the number of successful replies, not the identity of the winner.
 
