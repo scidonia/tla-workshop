@@ -307,20 +307,11 @@
     "accent": false
   },
   {
-    "title": "Five-minute break",
-    "body": "Resume at minute 60\n\nNext: extract the model from code and requirements",
+    "title": "Exercise 2: inventory and extraction",
+    "body": "Stage 1: four inventory tables\n\nstate/channels · scheduling sites · atomic spans · critical windows\n\nStage 2: attach inventory; restate S1–S6\n\nOutput: Extracted.tla + Extracted.cfg",
     "code": null,
     "table": null,
-    "notes": "Use this break to help pairs whose tooling failed. Prepare the LLM prompt and reference model, but do not overwrite participant drafts.",
-    "time": "55\u201360",
-    "accent": true
-  },
-  {
-    "title": "Exercise 2: extraction",
-    "body": "Input: SPEC.md + code/starter.py\n\nOutput: state, guards, atomic actions, channels\n\nThen a runnable TLA+ module and configuration",
-    "code": null,
-    "table": null,
-    "notes": "Use exercises/LLM_PROMPT.md. Give three minutes for the state table, five for drafting, seven for review and five to reconcile. No LLM access is needed: pairs can use the worksheet and reference skeleton.",
+    "notes": "Two stages. Stage 1 uses INVENTORY_PROMPT.md with SPEC.md and code/starter.py; produce the four tables. Stage 2 uses LLM_PROMPT.md; attach the completed inventory as a fourth input. The response must restate S1–S6 before the two files, then give the correspondence review and TLC command. Timing: 5 minutes inventory, 5 minutes draft, 7 minutes review, 3 minutes reconcile. No LLM access is needed: pairs can use the worksheet and reference skeleton.",
     "time": "60\u201363",
     "accent": true
   },

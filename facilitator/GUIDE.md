@@ -26,7 +26,7 @@ Use Send as the first complete example. Then show Check and Commit separately. A
 
 ## 60–80: draft and audit
 
-Use the fixed extraction prompt with code and specification only. Each pair marks guard boundaries before asking an LLM. Pairs with no model access use the mapping worksheet. Review generated actions before running TLC. Look especially for invented fresh availability checks and an atomic Reserve action. Parser errors are normal; semantic drift during a syntax fix is the more consequential risk. Supply the reference at minute 75.
+Run Stage 1 with code and specification only: the four inventory tables. Then run Stage 2 with the completed inventory; the response must restate S1–S6 before the files. Each pair marks guard boundaries before asking an LLM. Pairs with no model access use the mapping worksheet. Review generated actions before running TLC. Look especially for invented fresh availability checks and an atomic Reserve action. Parser errors are normal; semantic drift during a syntax fix is the more consequential risk. Supply the reference at minute 75.
 
 ## 80–95: TLC walkthrough
 

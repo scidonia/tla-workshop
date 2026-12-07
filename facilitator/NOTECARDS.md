@@ -86,13 +86,13 @@ answer point.
 - Ask: what differs between the two paths? why is `x = 1` with “A done” not the same state as “B done”?
 - Watch: `EXCEPT`, `UNCHANGED`, `/\`, guards; do not teach all temporal logic.
 
-## Card 5 — 55–60, break
+## Card 5 — 55–60, break (no slide)
 
 - Say: resume at 60; next is inventory and extraction.
 - Open: Stage 1 inventory prompt; Stage 2 extraction prompt; Model review.
 - Help anyone whose setup failed; keep the reference model closed.
 
-## Card 6 — 60–80, slides 18–21
+## Card 6 — 60–80, slides 17–20
 
 - Say: Stage 1 inventory first; then Stage 2 model. Attach only Spec, starter, inventory.
 - Open: Workbook Exercise 2; Inventory prompt; Stage 2 prompt; Model review.
@@ -101,7 +101,7 @@ answer point.
 - At minute 75: open Mapping and reference model; all pairs continue from reference.
 - Say: the Stage 2 response must restate S1–S6 before the TLA+ files.
 
-## Card 7 — 80–95, slides 22–24
+## Card 7 — 80–95, slides 21–23
 
 - Say: walk through the TLC result; this is a facilitator demo, not a separate workbook exercise.
 - Say: find first bad state; work backwards to both checks.
@@ -111,7 +111,7 @@ answer point.
 - Point: state 7 both in audit; state 8 first commit; state 9 second commit, stock `-1`.
 - Watch: exact trace order may differ; the first violating state is enough.
 
-## Card 8 — 95–110, slides 25–28
+## Card 8 — 95–110, slides 24–27
 
 - Say: Exercise 3. Keep the audit; recheck stock after it returns; check and update without suspension.
 - Open: Fixed handler; Commit in reference model; Guide repair section.
@@ -122,7 +122,7 @@ answer point.
 - Point: no await between recheck and mutation; the winner is unspecified.
 - Watch: do not claim a local lock fixes a database.
 
-## Card 9 — 110–120, slides 29–31
+## Card 9 — 110–120, slides 28–30
 
 - Say: this is a finite check of this model and configuration, not a proof.
 - Open: Results; Model review honest wording; Spec scope.
@@ -133,7 +133,7 @@ answer point.
   - TLC explored these clients and this capacity; it did not prove arbitrary clients or code/model correspondence.
 - Watch: no “proves the Python correct”.
 
-## Card 10 — 120–165, slides 32–35
+## Card 10 — 120–165, slides 31–34
 
 - Say: Q&A split: trace/notation, model fidelity, applying the method.
 - Open: Guide Q&A; optional fairness config; lock alternative slide.

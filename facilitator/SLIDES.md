@@ -230,29 +230,21 @@ The model must preserve the state between them.
 
 **Speaker notes:** An atomic reserve model would encode a stronger implementation. Check and Commit must be separate because another handler can act during audit. Commit includes reply publication because there is no further await before put_nowait.
 
-## 17. Five-minute break
-
-**Timing:** 55–60
-
-Resume at minute 60
-
-Next: extract the model from code and requirements
-
-**Speaker notes:** Use this break to help pairs whose tooling failed. Prepare the LLM prompt and reference model, but do not overwrite participant drafts.
-
-## 18. Exercise 2: extraction
+## 17. Exercise 2: inventory and extraction
 
 **Timing:** 60–63
 
-Input: SPEC.md + code/starter.py
+Stage 1: four inventory tables
 
-Output: state, guards, atomic actions, channels
+state/channels · scheduling sites · atomic spans · critical windows
 
-Then a runnable TLA+ module and configuration
+Stage 2: attach inventory; restate S1–S6
 
-**Speaker notes:** Use exercises/LLM_PROMPT.md. Give three minutes for the state table, five for drafting, seven for review and five to reconcile. No LLM access is needed: pairs can use the worksheet and reference skeleton.
+Output: Extracted.tla + Extracted.cfg
 
-## 19. A repeatable LLM prompt
+**Speaker notes:** Two stages. Stage 1 uses INVENTORY_PROMPT.md with SPEC.md and code/starter.py; produce the four tables. Stage 2 uses LLM_PROMPT.md; attach the completed inventory as a fourth input. The response must restate S1–S6 before the two files, then give the correspondence review and TLC command. Timing: 5 minutes inventory, 5 minutes draft, 7 minutes review, 3 minutes reconcile. No LLM access is needed: pairs can use the worksheet and reference skeleton.
+
+## 18. A repeatable LLM prompt
 
 **Timing:** 63–68
 
@@ -266,7 +258,7 @@ List every abstraction and environmental assumption.
 
 **Speaker notes:** The full copyable prompt is in the pack. Save the exact input and model version. This pack has not measured an extraction success rate. Repeatability concerns the controlled inputs and review procedure, not identical generated text.
 
-## 20. The model review
+## 19. The model review
 
 **Timing:** 68–75
 
@@ -280,7 +272,7 @@ Requirements | NoOversell inserted as an action guard
 
 **Speaker notes:** Have pairs exchange drafts. A green result for the wrong model is not useful. Correct parser errors without casually changing semantics. The rubric has ten rows and explicit critical checks.
 
-## 21. The reference action map
+## 20. The reference action map
 
 **Timing:** 75–80
 
@@ -294,7 +286,7 @@ Client consumes reply | Receive(c)
 
 **Speaker notes:** Supply the reference now so all pairs can progress. Explain the abstraction of dispatcher scheduling and audit completion. It is not a mechanically verified translation. The test gate is not part of the reference service model.
 
-## 22. Walkthrough: run TLC
+## 21. Walkthrough: run TLC
 
 **Timing:** 80–84
 
@@ -309,7 +301,7 @@ Error: Invariant NoOversell is violated.
 
 **Speaker notes:** Actual result from evidence/tlc-buggy.txt. The runner regards this failure as expected. Show the raw log so learners see control state, channels and bookings rather than only the error line. This is a facilitator walkthrough, not a separate workbook exercise.
 
-## 23. The checker finds the stale decisions
+## 22. The checker finds the stale decisions
 
 **Timing:** 84–90
 
@@ -323,7 +315,7 @@ After second commit | done | done | −1
 
 **Speaker notes:** These rows summarise states 7, 8 and 9 in the recorded TLC trace. The bad state has booked={c1,c2}. Exact client names and search order may vary. A violation at commit is sufficient; we need not wait for reply consumption.
 
-## 24. Model counterexample, code witness
+## 23. Model counterexample, code witness
 
 **Timing:** 90–95
 
@@ -335,7 +327,7 @@ Review extra model schedules before accepting other findings.
 
 **Speaker notes:** The abstract scheduler permits more orders than the concrete Python ready queue in some places. We demonstrate this relevant failure in code. This is not a proof of exact trace correspondence, and not every future model counterexample is automatically a real implementation bug.
 
-## 25. Exercise 3: repair the boundary
+## 24. Exercise 3: repair the boundary
 
 **Timing:** 95–99
 
@@ -347,7 +339,7 @@ Perform the check and update without suspension.
 
 **Speaker notes:** Allow learners to propose a patch before revealing the next slide. Ask what a lock around only the decrement would protect. The key is stale eligibility, not concurrent arithmetic instructions.
 
-## 26. The repaired commit
+## 25. The repaired commit
 
 **Timing:** 99–102
 
@@ -364,7 +356,7 @@ replies[client].put_nowait(outcome)
 
 **Speaker notes:** Excerpt of the post-audit repair. The initial availability check remains in the complete program. This is atomic only relative to other tasks on the one event loop with no await in the check/update span. A multi-process database deployment requires a different argument.
 
-## 27. One model change
+## 26. One model change
 
 **Timing:** 102–105
 
@@ -381,7 +373,7 @@ Commit(c) ==
 
 **Speaker notes:** This slide is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: `~` is not; `\/` is or; `IF ... THEN ... ELSE ...` is an expression; `...` marks elided actions.
 
-## 28. The same schedule after repair
+## 27. The same schedule after repair
 
 **Timing:** 105–110
 
@@ -396,7 +388,7 @@ python3 -m unittest discover -s code -v
 
 **Speaker notes:** The default schedule is forced, clients=2, capacity=1. Also run each learner’s edited starter: the provided regression tests exercise the reference file, not their patch. Either client may win.
 
-## 29. What we checked
+## 28. What we checked
 
 **Timing:** 110–113
 
@@ -409,7 +401,7 @@ Fixed + fairness: 2 clients | AllReplied checked, no error
 
 **Speaker notes:** Actual preparation runs, TLC tools release v1.7.4, TLC 2.19. See evidence logs. Counts describe these exact configurations and model, not a universal proof. The buggy search stopped at its first violation.
 
-## 30. The remaining obligations
+## 29. The remaining obligations
 
 **Timing:** 113–115
 
@@ -423,7 +415,7 @@ A specification still needs to express the intended service.
 
 **Speaker notes:** Ask participants to name excluded features: retries, crashes, audit failures, cancellation, processes, database isolation, network loss. A useful method can have an explicit scope without claiming end-to-end verification.
 
-## 31. Exit exercise
+## 30. Exit exercise
 
 **Timing:** 115–120
 
@@ -435,7 +427,7 @@ What does our passing TLC run establish?
 
 **Speaker notes:** Collect responses before giving the answers. Good answers identify the intermediate stale-check state, loss of the one-event-loop assumption, and a finite model result rather than a Python correctness theorem.
 
-## 32. Questions and discussion
+## 31. Questions and discussion
 
 **Timing:** 120–165
 
@@ -447,7 +439,7 @@ Applying the method to your systems
 
 **Speaker notes:** 45-minute discussion. Suggested split: 15 minutes trace/syntax, 15 minutes model fidelity, 15 minutes applications. The next slides are optional supporting material, not additional required teaching time.
 
-## 33. Optional: safety and progress
+## 32. Optional: safety and progress
 
 **Timing:** Q&A
 
@@ -464,7 +456,7 @@ dispatch and each per-client action.
 
 **Speaker notes:** Run python3 tools/run_tlc.py live if relevant. Weak fairness of Commit represents the audit eventually completing when a handler awaits it. Remove fairness to expose indefinite stuttering. Safety required no such assumption. Syntax: `[][Next]_vars` means every step satisfies Next or stutters; `<>Done` means Done eventually; `WF_vars(A)` is weak fairness for action A. Source: https://learntla.com/
 
-## 34. Optional: the lock alternative
+## 33. Optional: the lock alternative
 
 **Timing:** Q&A
 
@@ -476,7 +468,7 @@ The all-clients audit gate then needs a different test design.
 
 **Speaker notes:** Source: https://docs.python.org/3/library/asyncio-sync.html. A lock can be a valid repair but the forced test barrier will deadlock if the first handler holds the lock while waiting for all others. Distinguish the production protocol from test instrumentation. A local asyncio lock cannot coordinate separate processes.
 
-## 35. Optional: the next tutorial
+## 34. Optional: the next tutorial
 
 **Timing:** Q&A
 
