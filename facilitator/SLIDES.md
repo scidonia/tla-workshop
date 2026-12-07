@@ -165,9 +165,11 @@ remaining + number_of_bookings == capacity
 
 A state is an assignment; a transition is one task's step; a schedule is a path.
 
-Two tasks, one step each: two paths to `x = 2`. Two tasks, two steps each: six paths; three tasks: 90; five: 113,400.
+Each step: guard `x > 0`; `x' = x - 1`. Both paths finish at `x = 0`.
 
-**Speaker notes:** A state assigns values to shared and local variables. A transition is one task's next step. A schedule is a path through the state graph. The diamond shows two schedules with the same final x = 2 but different intermediate states. The lattice counts schedules for two tasks with two steps each: six paths. Three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. The next slides give the notation and actions. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md
+Two tasks, two steps each: six paths; three tasks: 90; five: 113,400.
+
+**Speaker notes:** A state assigns values to shared and local variables. A transition is one task's next step. Every A or B step here is enabled only when x > 0 and updates x' = x - 1, so it reads the previous x. Starting at x = 2, each task decrements once; both paths finish at x = 0, but the intermediate state records who went first. The lattice is a separate scheduling example: two tasks with two steps each have six orders; three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. The next slides give the notation and actions. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md
 
 ## 13. Notation for this workshop
 
