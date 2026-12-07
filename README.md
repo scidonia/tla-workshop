@@ -53,7 +53,8 @@ Sequential execution gives one success and one rejection. Forced concurrent exec
 | `code/reservation.py` | Runnable reference with buggy/fixed modes |
 | `code/test_reservation.py` | Regression and deterministic schedule tests |
 | `exercises/WORKBOOK.md` | Exercises, hints and worksheet |
-| `exercises/LLM_PROMPT.md` | Reusable extraction prompt |
+| `exercises/INVENTORY_PROMPT.md` | Stage-1 shared-state and suspension-point inventory prompt |
+| `exercises/LLM_PROMPT.md` | Stage-2 TLA+ extraction prompt |
 | `exercises/MODEL_REVIEW.md` | Semantic review checklist and scoring rubric |
 | `evidence/` | Python demonstration output; TLC evidence is on `reference` |
 | `SOURCES.md` | Official references and provenance |

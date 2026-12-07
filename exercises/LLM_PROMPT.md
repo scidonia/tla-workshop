@@ -1,5 +1,7 @@
 # Reusable extraction prompt
 
+Before extraction, generate the shared-state and suspension-point inventory with [`INVENTORY_PROMPT.md`](INVENTORY_PROMPT.md). Attach that completed inventory here.
+
 Start a fresh chat. Attach only `SPEC.md` and `code/starter.py`. Do not attach the reference model, fixed implementation, trace, or this pack's answers. Save the exact prompt, model name/version, settings if available, date, and unedited answer. Repeatability means reproducible review and checking, not guaranteed identical LLM text.
 
 Copy the following:

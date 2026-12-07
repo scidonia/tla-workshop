@@ -21,7 +21,7 @@ Deliverable: a four-row interleaving and one sentence explaining why the sequent
 
 ## Exercise 2: extract the implementation (20 minutes)
 
-Use `LLM_PROMPT.md`, or construct the same model manually. Fill in:
+First use `INVENTORY_PROMPT.md` to produce the shared-state, suspension-point and critical-window tables. Then use `LLM_PROMPT.md`, or construct the same model manually. Fill in:
 
 | Python entity or operation | TLA+ representation | Guard / atomicity explanation |
 |---|---|---|
