@@ -22,7 +22,7 @@ Answer: both clients read stock 1, both remember eligibility, both decrement. No
 
 A state assigns values to variables. An action relates the current state to the next state. `x'` means next-state x. `/\` means and, `\/` means or. A guard must hold before the action can occur. A disabled action is not an exception. `UNCHANGED` constrains variables not updated by that action. Explain a function indexed by client IDs and a FIFO sequence. `Init /\ [][Next]_vars` allows steps satisfying Next or stuttering. An invariant is checked in every reachable state.
 
-Use Send as the first complete example. Then show Check and Commit separately. Ask learners which code boundary requires that separation. Do not spend this session teaching arbitrary temporal logic or PlusCal syntax.
+Use slide 15 (`Send`) as the first complete example. Slides 16–21 show `Dispatch`, `Check`, `Commit`, `Receive`, `Next`/`Spec`, and the invariants in order; use them instead of opening the model file. Ask learners which code boundary requires the `Check`/`Commit` separation. Do not spend this session teaching arbitrary temporal logic or PlusCal syntax.
 
 ## 60–80: draft and audit
 

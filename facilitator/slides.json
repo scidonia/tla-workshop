@@ -298,6 +298,60 @@
     "accent": false
   },
   {
+    "title": "Dispatch",
+    "body": "",
+    "code": "Dispatch ==\n/\\ Len(requests) > 0\n/\\ LET c == Head(requests) IN\n/\\ workerPC[c] = \"idle\"\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"check\"]\n/\\ requests' = Tail(requests)\n/\\ UNCHANGED <<remaining, booked,\n               clientPC, reply, result>>",
+    "table": null,
+    "notes": "Dispatch removes the FIFO head and starts that handler. It does not touch stock. Point back to Send: one request per client follows from clientPC.",
+    "time": "TLA+ excerpt",
+    "accent": false
+  },
+  {
+    "title": "Check",
+    "body": "",
+    "code": "Check(c) ==\n/\\ workerPC[c] = \"check\"\n/\\ IF remaining > 0\n   THEN /\\ workerPC' = [workerPC EXCEPT ![c] = \"audit\"]\n        /\\ UNCHANGED reply\n   ELSE /\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n        /\\ reply' = [reply EXCEPT ![c] = \"full\"]\n        /\\ UNCHANGED <<remaining, booked,\n                       requests, clientPC, result>>",
+    "table": null,
+    "notes": "Check reads stock and either enters audit or rejects immediately. It does not commit. The audit phase is the remembered successful check; this is the boundary the bug depends on.",
+    "time": "TLA+ excerpt",
+    "accent": false
+  },
+  {
+    "title": "Commit",
+    "body": "",
+    "code": "Commit(c) ==\n/\\ workerPC[c] = \"audit\"\n/\\ IF ~Fixed \\/ remaining > 0\n   THEN /\\ remaining' = remaining - 1\n        /\\ booked' = booked \\cup {c}\n        /\\ reply' = [reply EXCEPT ![c] = \"ok\"]\n   ELSE /\\ UNCHANGED <<remaining, booked>>\n        /\\ reply' = [reply EXCEPT ![c] = \"full\"]\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<requests, clientPC, result>>",
+    "table": null,
+    "notes": "Commit resumes from audit. Fixed = FALSE has no fresh stock guard: this is the bug. Fixed = TRUE performs the post-audit check in the same action as the update.",
+    "time": "TLA+ excerpt",
+    "accent": false
+  },
+  {
+    "title": "Receive",
+    "body": "",
+    "code": "Receive(c) ==\n/\\ clientPC[c] = \"waiting\"\n/\\ reply[c] # \"empty\"\n/\\ result' = [result EXCEPT ![c] = reply[c]]\n/\\ reply' = [reply EXCEPT ![c] = \"empty\"]\n/\\ clientPC' = [clientPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<remaining, booked,\n               requests, workerPC>>",
+    "table": null,
+    "notes": "Receive consumes the mailbox and records the observed result. It does not touch stock. The result variable keeps the reply visible after the mailbox is cleared.",
+    "time": "TLA+ excerpt",
+    "accent": false
+  },
+  {
+    "title": "Next and Spec",
+    "body": "",
+    "code": "Done == \\A c \\in Clients : clientPC[c] = \"done\"\nFinish == Done /\\ UNCHANGED vars\nNext == Dispatch \\/\n        (\\E c \\in Clients : Send(c) \\/ Check(c) \\/\n         Commit(c) \\/ Receive(c)) \\/ Finish\nSpec == Init /\\ [][Next]_vars",
+    "table": null,
+    "notes": "Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.",
+    "time": "TLA+ excerpt",
+    "accent": false
+  },
+  {
+    "title": "Invariants",
+    "body": "",
+    "code": "TypeOK ==\n/\\ remaining \\in (-Cardinality(Clients))..Capacity\n/\\ booked \\subseteq Clients\n/\\ requests \\in Seq(Clients)\n/\\ Len(requests) <= Cardinality(Clients)\n/\\ clientPC \\in [Clients -> {\"ready\", \"waiting\", \"done\"}]\n/\\ workerPC \\in [Clients -> {\"idle\", \"check\", \"audit\", \"done\"}]\n/\\ reply \\in [Clients -> {\"empty\", \"ok\", \"full\"}]\n/\\ result \\in [Clients -> {\"none\", \"ok\", \"full\"}]\n\nNoOversell == Cardinality(booked) <= Capacity\nStockNonnegative == remaining >= 0\nAccounting == remaining + Cardinality(booked) = Capacity\nReplySound == \\A c \\in Clients :\n  (reply[c] = \"ok\" \\/ result[c] = \"ok\") => c \\in booked\nFullWhenExhausted == \\A c \\in Clients :\n  (reply[c] = \"full\" \\/ result[c] = \"full\") => remaining <= 0",
+    "table": null,
+    "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
+    "time": "TLA+ excerpt",
+    "accent": false
+  },
+  {
     "title": "The crucial action boundary",
     "body": "Check reads availability and enters the audit phase.\n\nCommit resumes after audit and allocates the ticket.\n\nThe model must preserve the state between them.",
     "code": null,
@@ -308,10 +362,10 @@
   },
   {
     "title": "Exercise 2: inventory and extraction",
-    "body": "Stage 1: four inventory tables\n\nstate/channels · scheduling sites · atomic spans · critical windows\n\nStage 2: attach inventory; restate S1–S6\n\nOutput: Extracted.tla + Extracted.cfg",
+    "body": "Stage 1: four inventory tables\n\nstate/channels \u00b7 scheduling sites \u00b7 atomic spans \u00b7 critical windows\n\nStage 2: attach inventory; restate S1\u2013S6\n\nOutput: Extracted.tla + Extracted.cfg",
     "code": null,
     "table": null,
-    "notes": "Two stages. Stage 1 uses INVENTORY_PROMPT.md with SPEC.md and code/starter.py; produce the four tables. Stage 2 uses LLM_PROMPT.md; attach the completed inventory as a fourth input. The response must restate S1–S6 before the two files, then give the correspondence review and TLC command. Timing: 5 minutes inventory, 5 minutes draft, 7 minutes review, 3 minutes reconcile. No LLM access is needed: pairs can use the worksheet and reference skeleton.",
+    "notes": "Two stages. Stage 1 uses INVENTORY_PROMPT.md with SPEC.md and code/starter.py; produce the four tables. Stage 2 uses LLM_PROMPT.md; attach the completed inventory as a fourth input. The response must restate S1\u2013S6 before the two files, then give the correspondence review and TLC command. Timing: 5 minutes inventory, 5 minutes draft, 7 minutes review, 3 minutes reconcile. No LLM access is needed: pairs can use the worksheet and reference skeleton.",
     "time": "60\u201363",
     "accent": true
   },

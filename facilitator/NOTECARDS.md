@@ -76,13 +76,14 @@ answer point.
 - Point: two successful checks, two commits; stock `-1`; replies both `ok`.
 - Watch: winner order varies; the gate does not invent shared state.
 
-## Card 4 — 40–55, slides 12–16
+## Card 4 — 40–55, slides 12–22
 
 - Say: a state is an assignment; a transition is one task’s step; a schedule is a path.
 - Say: two tasks with two steps each give six paths; three give 90; five give 113,400.
 - Say: Check and Commit are separate actions because an await separates them.
-- Open: slide 12 state diamond and lattice; slide 13 notation;
+- Open: slide 12 state diamond and lattice; slide 13 notation; slides 16–21 model actions;
   [Send / Check / Commit](https://github.com/scidonia/tla-workshop/blob/reference/models/Reservation.tla#L18-L54).
+- Point: slide 15 Send; 16 Dispatch; 17 Check; 18 Commit; 19 Receive; 20 Next/Spec; 21 invariants.
 - Ask: what differs between the two paths? why is `x = 1` with “A done” not the same state as “B done”?
 - Watch: `EXCEPT`, `UNCHANGED`, `/\`, guards; do not teach all temporal logic.
 
@@ -92,7 +93,7 @@ answer point.
 - Open: Stage 1 inventory prompt; Stage 2 extraction prompt; Model review.
 - Help anyone whose setup failed; keep the reference model closed.
 
-## Card 6 — 60–80, slides 17–20
+## Card 6 — 60–80, slides 23–26
 
 - Say: Stage 1 inventory first; then Stage 2 model. Attach only Spec, starter, inventory.
 - Open: Workbook Exercise 2; Inventory prompt; Stage 2 prompt; Model review.
@@ -101,7 +102,7 @@ answer point.
 - At minute 75: open Mapping and reference model; all pairs continue from reference.
 - Say: the Stage 2 response must restate S1–S6 before the TLA+ files.
 
-## Card 7 — 80–95, slides 21–23
+## Card 7 — 80–95, slides 27–29
 
 - Say: walk through the TLC result; this is a facilitator demo, not a separate workbook exercise.
 - Say: find first bad state; work backwards to both checks.
@@ -111,7 +112,7 @@ answer point.
 - Point: state 7 both in audit; state 8 first commit; state 9 second commit, stock `-1`.
 - Watch: exact trace order may differ; the first violating state is enough.
 
-## Card 8 — 95–110, slides 24–27
+## Card 8 — 95–110, slides 30–33
 
 - Say: Exercise 3. Keep the audit; recheck stock after it returns; check and update without suspension.
 - Open: Fixed handler; Commit in reference model; Guide repair section.
@@ -122,7 +123,7 @@ answer point.
 - Point: no await between recheck and mutation; the winner is unspecified.
 - Watch: do not claim a local lock fixes a database.
 
-## Card 9 — 110–120, slides 28–30
+## Card 9 — 110–120, slides 34–36
 
 - Say: this is a finite check of this model and configuration, not a proof.
 - Open: Results; Model review honest wording; Spec scope.
@@ -133,7 +134,7 @@ answer point.
   - TLC explored these clients and this capacity; it did not prove arbitrary clients or code/model correspondence.
 - Watch: no “proves the Python correct”.
 
-## Card 10 — 120–165, slides 31–34
+## Card 10 — 120–165, slides 37–40
 
 - Say: Q&A split: trace/notation, model fidelity, applying the method.
 - Open: Guide Q&A; optional fairness config; lock alternative slide.

@@ -15,13 +15,13 @@ Participants will be able to reproduce a check-then-act race, identify suspensio
 | 00–10 | 10 | Scenario, requirements, prediction | 1–4 | State what must never happen |
 | 10–25 | 15 | Read Python and run sequential demo | 5–8 | Identify shared state and the await |
 | 25–40 | 15 | Exercise 1: force and explain the race | 9–11 | Produce two successful reservations |
-| 40–55 | 15 | TLA+ essentials and state mapping | 12–16 | Write one guarded transition |
+| 40–55 | 15 | TLA+ essentials, model actions and boundary | 12–22 | Read Send through invariants |
 | 55–60 | 5 | Break | — | — |
-| 60–80 | 20 | Exercise 2: inventory and extraction | 17–20 | Completed inventory and code-to-model mapping |
-| 80–95 | 15 | Facilitator walkthrough: TLC counterexample | 21–23 | Explain both stale checks |
-| 95–110 | 15 | Exercise 3: repair code and model | 24–27 | Same schedule fails before, passes after |
-| 110–120 | 10 | Bounds, transfer and exit exercise | 28–30 | Correctly qualify the result |
-| 120–165 | 45 | Questions and optional deeper examples | 31–34 | Apply the method to participants' systems |
+| 60–80 | 20 | Exercise 2: inventory and extraction | 23–26 | Completed inventory and code-to-model mapping |
+| 80–95 | 15 | Facilitator walkthrough: TLC counterexample | 27–29 | Explain both stale checks |
+| 95–110 | 15 | Exercise 3: repair code and model | 30–33 | Same schedule fails before, passes after |
+| 110–120 | 10 | Bounds, transfer and exit exercise | 34–36 | Correctly qualify the result |
+| 120–165 | 45 | Questions and optional deeper examples | 37–40 | Apply the method to participants' systems |
 
 For the 20-minute extraction block: 5 minutes for the Stage 1 inventory, 5 minutes for the Stage 2 draft, 7 minutes for review, 3 minutes to reconcile with the reference. Do not spend the whole block repairing generated syntax. Switch to the supplied reference at minute 75 if needed.
 
