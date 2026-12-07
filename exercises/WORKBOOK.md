@@ -21,7 +21,7 @@ Deliverable: a four-row interleaving and one sentence explaining why the sequent
 
 ## Exercise 2: extract the implementation (20 minutes)
 
-First use `INVENTORY_PROMPT.md` to produce its four tables: state and channels, scheduling sites, atomic spans, and critical windows. Then use `LLM_PROMPT.md`, or construct the same model manually. Fill in this mapping table, citing the inventory IDs:
+First use `STAGE1_INVENTORY_PROMPT.md` to produce its four tables: state and channels, scheduling sites, atomic spans, and critical windows. Then use `STAGE2_EXTRACTION_PROMPT.md`, or construct the same model manually. Fill in this mapping table, citing the inventory IDs:
 
 | Python entity or operation | Inventory ID(s) | TLA+ representation | Guard / atomicity explanation |
 |---|---|---|---|

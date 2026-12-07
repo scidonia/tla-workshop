@@ -58,6 +58,6 @@ Stop at the inventory. Leave TLA+, repairs, and correctness verdicts for later s
 
 ## Stage 2
 
-Start a fresh chat with the completed inventory, `SPEC.md`, and `code/starter.py`. Use `LLM_PROMPT.md` to generate the model. Ask the extractor to check the inventory against the source, report discrepancies affecting guards, updates, or scheduling, and map each TLA+ action to its span IDs. Any split or merge that changes where tasks can interleave needs a justification.
+Start a fresh chat with the completed inventory, `SPEC.md`, and `code/starter.py`. Use `STAGE2_EXTRACTION_PROMPT.md` to generate the model. Ask the extractor to check the inventory against the source, report discrepancies affecting guards, updates, or scheduling, and map each TLA+ action to its span IDs. Any split or merge that changes where tasks can interleave needs a justification.
 
 *Copyright 2026 Scidonia Limited. Licensed under CC BY 4.0 for documentation and slides.*
