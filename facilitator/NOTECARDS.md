@@ -69,42 +69,42 @@ answer point.
 - Which two requirements fail? Which equation still holds at stock −1?
 - Keep the trace open for the inventory and the TLC walkthrough.
 
-## Card 4 — 40–55, slides 12–14
+## Card 4 — 40–55, slides 12–17
 
 - Start Exercise 2. Open the Stage 1 prompt, spec and starter. Allow five minutes for the four tables.
 - Ask for the source span and scheduling site behind one row of the Python trace.
-- Use the state diamond and lattice, then read Send together. Find its guard, updates and unchanged variables. Slide 35 is the notation lookup.
+- Use the state diamond and lattice on slide 13, then the notation on slide 14, Spec on 15 and invariants on 16. Read Send on slide 17 together. Find its guard, updates and unchanged variables.
 
 ## Card 5 — 55–60, break
 
 - Resume with the Stage 1 inventories. Have the Stage 2 prompt and review rubric ready.
 
-## Card 6 — 60–80, slides 15–19
+## Card 6 — 60–80, slides 18–22
 
 - At 60, start the draft using the spec, starter and inventory. Map spans by ID and record two abstraction assumptions.
 - At 68, exchange drafts. Can the two handlers in the Python trace take the same steps in this model?
 - At 75, release the mapping and reference model. Show the map, Check and the buggy Commit. Ask how a successful check is remembered.
 
-## Card 7 — 80–95, slides 20–23
+## Card 7 — 80–95, slides 23–26
 
 - Run `python3 tools/run_tlc.py buggy` on `reference`. Open the buggy log and trace.
 - Match the pairs' four Python events to TLC states 7–9. What has happened by state 7? Which commit first violates NoOversell?
 
-## Card 8 — 95–110, slides 24–27
+## Card 8 — 95–110, slides 27–30
 
-- Leave slide 24 up until minute 105. Pairs patch and run their own starter with `--schedule forced`. Ask them to mark the matching model change.
+- Leave slide 27 up until minute 105. Pairs patch and run their own starter with `--schedule forced`. Ask them to mark the matching model change.
 - At 105, show the fixed handler and model guard. Check one success, one rejection and stock zero.
-- Run the fixed configs and reference regression suite shown on slide 27. The suite exercises `reservation.py`; check the participants' own run separately.
+- Run the fixed configs and reference regression suite shown on slide 30. The suite exercises `reservation.py`; check the participants' own run separately.
 
-## Card 9 — 110–120, slides 28–30
+## Card 9 — 110–120, slides 31–33
 
 - Open Results and the scope in Spec. Ask what the finite check establishes.
 - At 115, give pairs the exit questions. Collect answers before discussing the atomic Reserve, the one-event-loop assumption and the bounds of the checked configurations.
 
-## Card 10 — 120–165, slides 31–34 and appendix
+## Card 10 — 120–165, slides 34–37 and appendix
 
 - Invite questions on the trace, model fidelity and applications. Open the fairness, lock or extension slide if the topic comes up.
-- For lookup, slide 35 has the notation, 36 the model state, 37 dispatch, 38 receipt, 39 Next and Spec, and 40 invariants.
+- For lookup, slide 14 has the notation, 15 Spec, 16 invariants; 38 the model state, 39 dispatch, and 40 receipt.
 
 ## If something fails
 

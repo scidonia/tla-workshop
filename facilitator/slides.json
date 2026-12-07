@@ -218,12 +218,80 @@
     "accent": false
   },
   {
+    "title": "Notation for this workshop",
+    "body": "",
+    "code": null,
+    "table": [
+      [
+        "Notation",
+        "Read it as"
+      ],
+      [
+        "x'",
+        "x in the next state"
+      ],
+      [
+        "/\\   \\/   ~",
+        "and   /   or   /   not"
+      ],
+      [
+        "UNCHANGED x",
+        "x keeps its current value"
+      ],
+      [
+        "[c \\in Clients |-> value]",
+        "A function indexed by client"
+      ],
+      [
+        "[f EXCEPT ![c] = v]",
+        "f with c mapped to v"
+      ],
+      [
+        "\\E c \\in S : P   /   \\A c \\in S : P",
+        "some / every c in S satisfies P"
+      ],
+      [
+        "IF P THEN a ELSE b",
+        "conditional expression"
+      ],
+      [
+        "Cardinality(S)",
+        "number of elements in S"
+      ],
+      [
+        "Append(q, c), Head(q), Tail(q)",
+        "FIFO sequence operations"
+      ]
+    ],
+    "notes": "Read the table left to right. `!` in `EXCEPT` marks the update path, not negation; negation is `~`. `EXCEPT` builds a new function and does not mutate. `\\E` means there exists; `\\A` means for all. `IF ... THEN ... ELSE ...` is an expression. `Cardinality(S)` counts a finite set. `<<a, b>>` is a tuple, used by `UNCHANGED <<x, y>>`. `[Next]_vars` means a `Next` step or a stutter step. `LET x == e IN P` introduces a local definition. `#` means not equal; `\\cup` is set union; `\\subseteq` is subset. A guard is a conjunct that must hold for the action to be enabled; a disabled action is not an error. Source: https://learntla.com/",
+    "time": "50\u201351",
+    "accent": false
+  },
+  {
+    "title": "Next and Spec",
+    "body": "",
+    "code": "Done == \\A c \\in Clients : clientPC[c] = \"done\"\nFinish == Done /\\ UNCHANGED vars\nNext == Dispatch \\/\n        (\\E c \\in Clients : Send(c) \\/ Check(c) \\/\n         Commit(c) \\/ Receive(c)) \\/ Finish\nSpec == Init /\\ [][Next]_vars",
+    "table": null,
+    "notes": "Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.",
+    "time": "51\u201352",
+    "accent": false
+  },
+  {
+    "title": "Invariants",
+    "body": "",
+    "code": "TypeOK ==\n/\\ remaining \\in (-Cardinality(Clients))..Capacity\n/\\ booked \\subseteq Clients\n/\\ requests \\in Seq(Clients)\n/\\ Len(requests) <= Cardinality(Clients)\n/\\ clientPC \\in [Clients -> {\"ready\", \"waiting\", \"done\"}]\n/\\ workerPC \\in [Clients -> {\"idle\", \"check\", \"audit\", \"done\"}]\n/\\ reply \\in [Clients -> {\"empty\", \"ok\", \"full\"}]\n/\\ result \\in [Clients -> {\"none\", \"ok\", \"full\"}]\n\nNoOversell == Cardinality(booked) <= Capacity\nStockNonnegative == remaining >= 0\nAccounting == remaining + Cardinality(booked) = Capacity\nReplySound == \\A c \\in Clients :\n  (reply[c] = \"ok\" \\/ result[c] = \"ok\") => c \\in booked\nFullWhenExhausted == \\A c \\in Clients :\n  (reply[c] = \"full\" \\/ result[c] = \"full\") => remaining <= 0",
+    "table": null,
+    "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
+    "time": "52\u201353",
+    "accent": false
+  },
+  {
     "title": "One complete action",
     "body": "",
     "code": "Send(c) ==\n    /\\ clientPC[c] = \"ready\"\n    /\\ requests' = Append(requests, c)\n    /\\ clientPC' =\n           [clientPC EXCEPT ![c] = \"waiting\"]\n    /\\ UNCHANGED <<remaining, booked,\n                   workerPC, reply, result>>",
     "table": null,
-    "notes": "Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 35 for lookup. Break at 55 and resume at 60.",
-    "time": "50\u201355",
+    "notes": "Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 14 for lookup. Break at 55 and resume at 60.",
+    "time": "53\u201355",
     "accent": false
   },
   {
@@ -503,56 +571,6 @@
     "accent": false
   },
   {
-    "title": "Notation for this workshop",
-    "body": "",
-    "code": null,
-    "table": [
-      [
-        "Notation",
-        "Read it as"
-      ],
-      [
-        "x'",
-        "x in the next state"
-      ],
-      [
-        "/\\   \\/   ~",
-        "and   /   or   /   not"
-      ],
-      [
-        "UNCHANGED x",
-        "x keeps its current value"
-      ],
-      [
-        "[c \\in Clients |-> value]",
-        "A function indexed by client"
-      ],
-      [
-        "[f EXCEPT ![c] = v]",
-        "f with c mapped to v"
-      ],
-      [
-        "\\E c \\in S : P   /   \\A c \\in S : P",
-        "some / every c in S satisfies P"
-      ],
-      [
-        "IF P THEN a ELSE b",
-        "conditional expression"
-      ],
-      [
-        "Cardinality(S)",
-        "number of elements in S"
-      ],
-      [
-        "Append(q, c), Head(q), Tail(q)",
-        "FIFO sequence operations"
-      ]
-    ],
-    "notes": "Read the table left to right. `!` in `EXCEPT` marks the update path, not negation; negation is `~`. `EXCEPT` builds a new function and does not mutate. `\\E` means there exists; `\\A` means for all. `IF ... THEN ... ELSE ...` is an expression. `Cardinality(S)` counts a finite set. `<<a, b>>` is a tuple, used by `UNCHANGED <<x, y>>`. `[Next]_vars` means a `Next` step or a stutter step. `LET x == e IN P` introduces a local definition. `#` means not equal; `\\cup` is set union; `\\subseteq` is subset. A guard is a conjunct that must hold for the action to be enabled; a disabled action is not an error. Source: https://learntla.com/",
-    "time": "Reference",
-    "accent": false
-  },
-  {
     "title": "The model\u2019s state",
     "body": "",
     "code": null,
@@ -597,24 +615,6 @@
     "code": "Receive(c) ==\n/\\ clientPC[c] = \"waiting\"\n/\\ reply[c] # \"empty\"\n/\\ result' = [result EXCEPT ![c] = reply[c]]\n/\\ reply' = [reply EXCEPT ![c] = \"empty\"]\n/\\ clientPC' = [clientPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<remaining, booked,\n               requests, workerPC>>",
     "table": null,
     "notes": "Receive consumes the mailbox and records the observed result. It does not touch stock. The result variable keeps the reply visible after the mailbox is cleared.",
-    "time": "Reference",
-    "accent": false
-  },
-  {
-    "title": "Next and Spec",
-    "body": "",
-    "code": "Done == \\A c \\in Clients : clientPC[c] = \"done\"\nFinish == Done /\\ UNCHANGED vars\nNext == Dispatch \\/\n        (\\E c \\in Clients : Send(c) \\/ Check(c) \\/\n         Commit(c) \\/ Receive(c)) \\/ Finish\nSpec == Init /\\ [][Next]_vars",
-    "table": null,
-    "notes": "Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.",
-    "time": "Reference",
-    "accent": false
-  },
-  {
-    "title": "Invariants",
-    "body": "",
-    "code": "TypeOK ==\n/\\ remaining \\in (-Cardinality(Clients))..Capacity\n/\\ booked \\subseteq Clients\n/\\ requests \\in Seq(Clients)\n/\\ Len(requests) <= Cardinality(Clients)\n/\\ clientPC \\in [Clients -> {\"ready\", \"waiting\", \"done\"}]\n/\\ workerPC \\in [Clients -> {\"idle\", \"check\", \"audit\", \"done\"}]\n/\\ reply \\in [Clients -> {\"empty\", \"ok\", \"full\"}]\n/\\ result \\in [Clients -> {\"none\", \"ok\", \"full\"}]\n\nNoOversell == Cardinality(booked) <= Capacity\nStockNonnegative == remaining >= 0\nAccounting == remaining + Cardinality(booked) = Capacity\nReplySound == \\A c \\in Clients :\n  (reply[c] = \"ok\" \\/ result[c] = \"ok\") => c \\in booked\nFullWhenExhausted == \\A c \\in Clients :\n  (reply[c] = \"full\" \\/ result[c] = \"full\") => remaining <= 0",
-    "table": null,
-    "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
     "time": "Reference",
     "accent": false
   }

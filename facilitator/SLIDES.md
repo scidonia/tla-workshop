@@ -183,309 +183,9 @@ Two tasks, two steps each: six paths; three tasks: 90; five: 113,400.
 
 **Speaker notes:** A state assigns values to shared and local variables. A transition is one task's next step. Every A or B step here is enabled only when x > 0 and updates x' = x - 1, so it reads the previous x. Starting at x = 2, each task decrements once; both paths finish at x = 0, but the intermediate state records who went first. The lattice is a separate scheduling example: two tasks with two steps each have six orders; three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. Turn to Send for a worked action. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md
 
-## 14. One complete action
+## 14. Notation for this workshop
 
-**Timing:** 50–55
-
-```text
-Send(c) ==
-    /\ clientPC[c] = "ready"
-    /\ requests' = Append(requests, c)
-    /\ clientPC' =
-           [clientPC EXCEPT ![c] = "waiting"]
-    /\ UNCHANGED <<remaining, booked,
-                   workerPC, reply, result>>
-```
-
-**Speaker notes:** Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 35 for lookup. Break at 55 and resume at 60.
-
-## 15. Exercise 2: draft the model
-
-**Timing:** 60–68
-
-Use the spec, starter and completed inventory.
-
-Map Python spans to actions using the inventory IDs.
-
-Restate S1–S6, then draft Extracted.tla and Extracted.cfg.
-
-Record two assumptions in the workbook.
-
-**Speaker notes:** Use STAGE2_EXTRACTION_PROMPT.md in a fresh chat with those three inputs, or draft by hand. Preserve the observed implementation. Ask pairs to explain what their model remembers across suspension and to justify each action boundary.
-
-## 16. The model review
-
-**Timing:** 68–75
-
-Check | Failure to reject
---- | ---
-Atomicity | Check and commit merged
-Guard fidelity | Fresh stock check invented
-Channels | FIFO silently becomes an unordered set
-Next-state values | Variables left unconstrained
-Requirements | NoOversell inserted as an action guard
-
-**Speaker notes:** Have pairs exchange drafts. A green result for the wrong model is not useful. Correct parser errors without casually changing semantics. The rubric has ten rows and explicit critical checks. Mark each critical-window ID in the review. Collect one disputed guard or boundary before opening the reference at minute 75.
-
-## 17. The reference action map
-
-**Timing:** 75–76
-
-Code | TLA+ action
---- | ---
-Client sends request | Send(c)
-Server creates handler | Dispatch
-Check, then enter audit await | Check(c)
-Resume, reserve, publish reply | Commit(c)
-Client consumes reply | Receive(c)
-
-**Speaker notes:** Supply the reference now so all pairs can progress. Explain the abstraction of dispatcher scheduling and audit completion. It is not a mechanically verified translation. The test gate is not part of the reference service model.
-
-## 18. Check
-
-**Timing:** 76–78
-
-```tla
-Check(c) ==
-/\ workerPC[c] = "check"
-/\ IF remaining > 0
-   THEN /\ workerPC' = [workerPC EXCEPT ![c] = "audit"]
-        /\ UNCHANGED reply
-   ELSE /\ workerPC' = [workerPC EXCEPT ![c] = "done"]
-        /\ reply' = [reply EXCEPT ![c] = "full"]
-/\ UNCHANGED <<remaining, booked,
-               requests, clientPC, result>>
-```
-
-**Speaker notes:** Check reads stock and either enters audit or rejects immediately. It does not commit. The audit phase is the remembered successful check; this is the boundary the bug depends on.
-
-## 19. Commit
-
-**Timing:** 78–80
-
-```tla
-Commit(c) ==
-/\ workerPC[c] = "audit"
-/\ remaining' = remaining - 1
-/\ booked' = booked \cup {c}
-/\ reply' = [reply EXCEPT ![c] = "ok"]
-/\ workerPC' = [workerPC EXCEPT ![c] = "done"]
-/\ UNCHANGED <<requests, clientPC, result>>
-```
-
-**Speaker notes:** This is the commit extracted from `starter.py`: audit resumes, stock decreases, the client is booked, and `ok` is published. There is no post-audit stock guard. The `Fixed` comparison belongs only to the repair slide; it is not part of the extracted model.
-
-## 20. The crucial action boundary
-
-**Timing:** 80–81
-
-Check reads availability and enters the audit phase.
-
-Commit resumes after audit and allocates the ticket.
-
-The model must preserve the state between them.
-
-**Speaker notes:** An atomic reserve model would encode a stronger implementation. Check and Commit must be separate because another handler can act during audit. Commit includes reply publication because there is no further await before put_nowait.
-
-## 21. Walkthrough: run TLC
-
-**Timing:** 81–85
-
-Place your four-row Python trace beside the TLC log.
-Find the first bad state and trace back to both checks.
-
-```text
-python3 tools/run_tlc.py buggy
-
-Error: Invariant NoOversell is violated.
-```
-
-**Speaker notes:** Actual result from evidence/tlc-buggy.txt. The runner regards this failure as expected. Show the raw log so learners see control state, channels and bookings rather than only the error line. This is a facilitator walkthrough, not a separate workbook exercise.
-
-## 22. The checker finds the stale decisions
-
-**Timing:** 85–90
-
-Both ok replies exist before either client consumes them.
-
-State | Worker A | Worker B | Stock
---- | --- | --- | ---
-After both checks | audit | audit | 1
-After first commit | done | audit | 0
-After second commit | done | done | −1
-
-**Speaker notes:** These rows summarise states 7, 8 and 9 in the recorded TLC trace. The bad state has booked={c1,c2}. Exact client names and search order may vary. A violation at commit is sufficient; we need not wait for reply consumption. Ask pairs which two Python events have occurred by state 7 and which two are still to come.
-
-## 23. Model counterexample, code witness
-
-**Timing:** 90–95
-
-The model permits both checks before either commit.
-
-The forced audit schedule reproduces that pattern.
-
-Review extra model schedules before accepting other findings.
-
-**Speaker notes:** The abstract scheduler permits more orders than the concrete Python ready queue in some places. We demonstrate this relevant failure in code. This is not a proof of exact trace correspondence, and not every future model counterexample is automatically a real implementation bug.
-
-## 24. Exercise 3: patch and run
-
-**Timing:** 95–105
-
-Keep the audit. Prevent overselling and reply to both clients.
-
-Run your edited starter with --schedule forced.
-
-Mark the corresponding change in the model.
-
-**Speaker notes:** Give pairs ten minutes before showing the reference patch. Ask them to keep the async audit and the full reply on rejection, record the replies and stock from their own run, and identify the guard or update that changes in their model.
-
-## 25. The repaired commit
-
-**Timing:** 105–107
-
-```text
-await audit.record_attempt(client)
-if inventory.remaining > 0:
-    inventory.remaining -= 1
-    inventory.booked.add(client)
-    outcome = "ok"
-else:
-    outcome = "full"
-replies[client].put_nowait(outcome)
-```
-
-**Speaker notes:** Excerpt of the post-audit repair. The initial availability check remains in the complete program. This is atomic only relative to other tasks on the one event loop with no await in the check/update span. A multi-process database deployment requires a different argument.
-
-## 26. Repair comparison: one model change
-
-**Timing:** 107–108
-
-Fixed = FALSE preserves the bug.
-Fixed = TRUE checks stock at commit.
-
-```text
-Commit(c) ==
-    /\ workerPC[c] = "audit"
-    /\ IF ~Fixed \/ remaining > 0
-          THEN ... reserve and publish ok ...
-          ELSE ... preserve stock, publish full ...
-```
-
-**Speaker notes:** This is the repair comparison, not the extracted model. It adds a post-audit guard through the reference model's Fixed switch; the extracted Commit on slide 19 has no such switch. This is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: ~ is not; \/ is or; IF ... THEN ... ELSE ... is an expression; ... marks elided actions.
-
-## 27. The same schedule after repair
-
-**Timing:** 108–110
-
-One ok reply. One full reply. Stock zero.
-
-```text
-python3 code/reservation.py --mode fixed
-python3 tools/run_tlc.py fixed
-python3 tools/run_tlc.py fixed-3clients
-python3 -m unittest discover -s code -v
-```
-
-**Speaker notes:** The default schedule is forced, clients=2, capacity=1. Also run each learner’s edited starter: the provided regression tests exercise the reference file, not their patch. Either client may win.
-
-## 28. What we checked
-
-**Timing:** 110–113
-
-Configuration | Observed result
---- | ---
-Buggy: 2 clients, capacity 1 | NoOversell violation
-Fixed: 2 clients, capacity 1 | 41 distinct reachable states, no error
-Fixed: 3 clients, capacity 2 | 252 distinct reachable states, no error
-Fixed + fairness: 2 clients | AllReplied checked, no error
-
-**Speaker notes:** Actual preparation runs, TLC tools release v1.7.4, TLC 2.19. See evidence logs. Counts describe these exact configurations and model, not a universal proof. The buggy search stopped at its first violation.
-
-## 29. The remaining obligations
-
-**Timing:** 113–115
-
-Review the code-to-model correspondence.
-
-Revisit the model when the environment changes.
-
-Finite instances do not establish arbitrary client counts.
-
-A specification still needs to express the intended service.
-
-**Speaker notes:** Ask participants to name excluded features: retries, crashes, audit failures, cancellation, processes, database isolation, network loss. A useful method can have an explicit scope without claiming end-to-end verification.
-
-## 30. Exit exercise
-
-**Timing:** 115–120
-
-Why would atomic Reserve hide this bug?
-
-What changes with two server processes?
-
-What does our passing TLC run establish?
-
-**Speaker notes:** Collect responses before giving the answers. Good answers identify the intermediate stale-check state, loss of the one-event-loop assumption, and a finite model result rather than a Python correctness theorem.
-
-## 31. Questions and discussion
-
-**Timing:** 120–165
-
-The trace and TLA+ notation
-
-Model fidelity and LLM extraction
-
-Applying the method to your systems
-
-**Speaker notes:** 45-minute discussion. Suggested split: 15 minutes trace/syntax, 15 minutes model fidelity, 15 minutes applications. The next slides are optional supporting material, not additional required teaching time.
-
-## 32. Optional: safety and progress
-
-**Timing:** Q&A
-
-Eventual response assumes audit completion and scheduling.
-
-```text
-Spec == Init /\ [][Next]_vars
-
-AllReplied == <>Done
-
-FairSpec adds weak fairness to
-dispatch and each per-client action.
-```
-
-**Speaker notes:** Run python3 tools/run_tlc.py live if relevant. Weak fairness of Commit represents the audit eventually completing when a handler awaits it. Remove fairness to expose indefinite stuttering. Safety required no such assumption. Syntax: `[][Next]_vars` means every step satisfies Next or stutters; `<>Done` means Done eventually; `WF_vars(A)` is weak fairness for action A. Source: https://learntla.com/
-
-## 33. Optional: the lock alternative
-
-**Timing:** Q&A
-
-A lock around only the write leaves the check stale.
-
-A lock around check and audit serializes the whole operation.
-
-The all-clients audit gate then needs a different test design.
-
-**Speaker notes:** Source: https://docs.python.org/3/library/asyncio-sync.html. A lock can be a valid repair but the forced test barrier will deadlock if the first handler holds the lock while waiting for all others. Distinguish the production protocol from test instrumentation. A local asyncio lock cannot coordinate separate processes.
-
-## 34. Optional: the next tutorial
-
-**Timing:** Q&A
-
-Retries require request identities and deduplication.
-
-Crashes require recovery and durable state.
-
-A database requires transaction semantics.
-
-Each change adds concrete modelling obligations.
-
-**Speaker notes:** Use participant examples. Avoid promising automatic translation. The reusable workflow is to name the requirement, expose shared state and boundaries, draft a model, review correspondence, inspect a trace, reproduce it and validate a repair. References are in SOURCES.md.
-
-## 35. Notation for this workshop
-
-**Timing:** Reference
+**Timing:** 50–51
 
 Notation | Read it as
 --- | ---
@@ -501,56 +201,9 @@ Append(q, c), Head(q), Tail(q) | FIFO sequence operations
 
 **Speaker notes:** Read the table left to right. `!` in `EXCEPT` marks the update path, not negation; negation is `~`. `EXCEPT` builds a new function and does not mutate. `\E` is "there exists"; `\A` is "for all". `IF ... THEN ... ELSE ...` is an expression. `Cardinality(S)` counts a finite set. `<<a, b>>` is a tuple, used by `UNCHANGED <<x, y>>`. `[Next]_vars` means a `Next` step or a stutter step. `LET x == e IN P` introduces a local definition. `#` means not equal; `\cup` is set union; `\subseteq` is subset. A guard is a conjunct that must hold for the action to be enabled; a disabled action is not an error. Source: https://learntla.com/
 
-## 36. The model’s state
+## 15. Next and Spec
 
-**Timing:** Reference
-
-Variable | Meaning
---- | ---
-remaining, booked | Shared stock and successful client IDs
-requests | FIFO sequence of client IDs
-clientPC, workerPC | Per-client control phases
-reply, result | Pending reply and consumed outcome
-
-**Speaker notes:** A set of booked IDs supports reply identity checks. One reply slot per client is sufficient only because the exercise allows one request per client. workerPC=audit remembers a successful check without an extra eligible variable.
-
-## 37. Dispatch
-
-**Timing:** Reference
-
-```tla
-Dispatch ==
-/\ Len(requests) > 0
-/\ LET c == Head(requests) IN
-/\ workerPC[c] = "idle"
-/\ workerPC' = [workerPC EXCEPT ![c] = "check"]
-/\ requests' = Tail(requests)
-/\ UNCHANGED <<remaining, booked,
-               clientPC, reply, result>>
-```
-
-**Speaker notes:** Dispatch removes the FIFO head and starts that handler. It does not touch stock. Point back to Send: one request per client follows from clientPC.
-
-## 38. Receive
-
-**Timing:** Reference
-
-```tla
-Receive(c) ==
-/\ clientPC[c] = "waiting"
-/\ reply[c] # "empty"
-/\ result' = [result EXCEPT ![c] = reply[c]]
-/\ reply' = [reply EXCEPT ![c] = "empty"]
-/\ clientPC' = [clientPC EXCEPT ![c] = "done"]
-/\ UNCHANGED <<remaining, booked,
-               requests, workerPC>>
-```
-
-**Speaker notes:** Receive consumes the mailbox and records the observed result. It does not touch stock. The result variable keeps the reply visible after the mailbox is cleared.
-
-## 39. Next and Spec
-
-**Timing:** Reference
+**Timing:** 51–52
 
 ```tla
 Done == \A c \in Clients : clientPC[c] = "done"
@@ -563,9 +216,9 @@ Spec == Init /\ [][Next]_vars
 
 **Speaker notes:** Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.
 
-## 40. Invariants
+## 16. Invariants
 
-**Timing:** Reference
+**Timing:** 52–53
 
 ```tla
 TypeOK ==
@@ -588,3 +241,350 @@ FullWhenExhausted == \A c \in Clients :
 ```
 
 **Speaker notes:** TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.
+
+## 17. One complete action
+
+**Timing:** 53–55
+
+```text
+Send(c) ==
+    /\ clientPC[c] = "ready"
+    /\ requests' = Append(requests, c)
+    /\ clientPC' =
+           [clientPC EXCEPT ![c] = "waiting"]
+    /\ UNCHANGED <<remaining, booked,
+                   workerPC, reply, result>>
+```
+
+**Speaker notes:** Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 14 for lookup. Break at 55 and resume at 60.
+
+## 18. Exercise 2: draft the model
+
+**Timing:** 60–68
+
+Use the spec, starter and completed inventory.
+
+Map Python spans to actions using the inventory IDs.
+
+Restate S1–S6, then draft Extracted.tla and Extracted.cfg.
+
+Record two assumptions in the workbook.
+
+**Speaker notes:** Use STAGE2_EXTRACTION_PROMPT.md in a fresh chat with those three inputs, or draft by hand. Preserve the observed implementation. Ask pairs to explain what their model remembers across suspension and to justify each action boundary.
+
+## 19. The model review
+
+**Timing:** 68–75
+
+Check | Failure to reject
+--- | ---
+Atomicity | Check and commit merged
+Guard fidelity | Fresh stock check invented
+Channels | FIFO silently becomes an unordered set
+Next-state values | Variables left unconstrained
+Requirements | NoOversell inserted as an action guard
+
+**Speaker notes:** Have pairs exchange drafts. A green result for the wrong model is not useful. Correct parser errors without casually changing semantics. The rubric has ten rows and explicit critical checks. Mark each critical-window ID in the review. Collect one disputed guard or boundary before opening the reference at minute 75.
+
+## 20. The reference action map
+
+**Timing:** 75–76
+
+Code | TLA+ action
+--- | ---
+Client sends request | Send(c)
+Server creates handler | Dispatch
+Check, then enter audit await | Check(c)
+Resume, reserve, publish reply | Commit(c)
+Client consumes reply | Receive(c)
+
+**Speaker notes:** Supply the reference now so all pairs can progress. Explain the abstraction of dispatcher scheduling and audit completion. It is not a mechanically verified translation. The test gate is not part of the reference service model.
+
+## 21. Check
+
+**Timing:** 76–78
+
+```tla
+Check(c) ==
+/\ workerPC[c] = "check"
+/\ IF remaining > 0
+   THEN /\ workerPC' = [workerPC EXCEPT ![c] = "audit"]
+        /\ UNCHANGED reply
+   ELSE /\ workerPC' = [workerPC EXCEPT ![c] = "done"]
+        /\ reply' = [reply EXCEPT ![c] = "full"]
+/\ UNCHANGED <<remaining, booked,
+               requests, clientPC, result>>
+```
+
+**Speaker notes:** Check reads stock and either enters audit or rejects immediately. It does not commit. The audit phase is the remembered successful check; this is the boundary the bug depends on.
+
+## 22. Commit
+
+**Timing:** 78–80
+
+```tla
+Commit(c) ==
+/\ workerPC[c] = "audit"
+/\ remaining' = remaining - 1
+/\ booked' = booked \cup {c}
+/\ reply' = [reply EXCEPT ![c] = "ok"]
+/\ workerPC' = [workerPC EXCEPT ![c] = "done"]
+/\ UNCHANGED <<requests, clientPC, result>>
+```
+
+**Speaker notes:** This is the commit extracted from `starter.py`: audit resumes, stock decreases, the client is booked, and `ok` is published. There is no post-audit stock guard. The `Fixed` comparison belongs only to the repair slide; it is not part of the extracted model.
+
+## 23. The crucial action boundary
+
+**Timing:** 80–81
+
+Check reads availability and enters the audit phase.
+
+Commit resumes after audit and allocates the ticket.
+
+The model must preserve the state between them.
+
+**Speaker notes:** An atomic reserve model would encode a stronger implementation. Check and Commit must be separate because another handler can act during audit. Commit includes reply publication because there is no further await before put_nowait.
+
+## 24. Walkthrough: run TLC
+
+**Timing:** 81–85
+
+Place your four-row Python trace beside the TLC log.
+Find the first bad state and trace back to both checks.
+
+```text
+python3 tools/run_tlc.py buggy
+
+Error: Invariant NoOversell is violated.
+```
+
+**Speaker notes:** Actual result from evidence/tlc-buggy.txt. The runner regards this failure as expected. Show the raw log so learners see control state, channels and bookings rather than only the error line. This is a facilitator walkthrough, not a separate workbook exercise.
+
+## 25. The checker finds the stale decisions
+
+**Timing:** 85–90
+
+Both ok replies exist before either client consumes them.
+
+State | Worker A | Worker B | Stock
+--- | --- | --- | ---
+After both checks | audit | audit | 1
+After first commit | done | audit | 0
+After second commit | done | done | −1
+
+**Speaker notes:** These rows summarise states 7, 8 and 9 in the recorded TLC trace. The bad state has booked={c1,c2}. Exact client names and search order may vary. A violation at commit is sufficient; we need not wait for reply consumption. Ask pairs which two Python events have occurred by state 7 and which two are still to come.
+
+## 26. Model counterexample, code witness
+
+**Timing:** 90–95
+
+The model permits both checks before either commit.
+
+The forced audit schedule reproduces that pattern.
+
+Review extra model schedules before accepting other findings.
+
+**Speaker notes:** The abstract scheduler permits more orders than the concrete Python ready queue in some places. We demonstrate this relevant failure in code. This is not a proof of exact trace correspondence, and not every future model counterexample is automatically a real implementation bug.
+
+## 27. Exercise 3: patch and run
+
+**Timing:** 95–105
+
+Keep the audit. Prevent overselling and reply to both clients.
+
+Run your edited starter with --schedule forced.
+
+Mark the corresponding change in the model.
+
+**Speaker notes:** Give pairs ten minutes before showing the reference patch. Ask them to keep the async audit and the full reply on rejection, record the replies and stock from their own run, and identify the guard or update that changes in their model.
+
+## 28. The repaired commit
+
+**Timing:** 105–107
+
+```text
+await audit.record_attempt(client)
+if inventory.remaining > 0:
+    inventory.remaining -= 1
+    inventory.booked.add(client)
+    outcome = "ok"
+else:
+    outcome = "full"
+replies[client].put_nowait(outcome)
+```
+
+**Speaker notes:** Excerpt of the post-audit repair. The initial availability check remains in the complete program. This is atomic only relative to other tasks on the one event loop with no await in the check/update span. A multi-process database deployment requires a different argument.
+
+## 29. Repair comparison: one model change
+
+**Timing:** 107–108
+
+Fixed = FALSE preserves the bug.
+Fixed = TRUE checks stock at commit.
+
+```text
+Commit(c) ==
+    /\ workerPC[c] = "audit"
+    /\ IF ~Fixed \/ remaining > 0
+          THEN ... reserve and publish ok ...
+          ELSE ... preserve stock, publish full ...
+```
+
+**Speaker notes:** This is the repair comparison, not the extracted model. It adds a post-audit guard through the reference model's Fixed switch; the extracted Commit on slide 19 has no such switch. This is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: ~ is not; \/ is or; IF ... THEN ... ELSE ... is an expression; ... marks elided actions.
+
+## 30. The same schedule after repair
+
+**Timing:** 108–110
+
+One ok reply. One full reply. Stock zero.
+
+```text
+python3 code/reservation.py --mode fixed
+python3 tools/run_tlc.py fixed
+python3 tools/run_tlc.py fixed-3clients
+python3 -m unittest discover -s code -v
+```
+
+**Speaker notes:** The default schedule is forced, clients=2, capacity=1. Also run each learner’s edited starter: the provided regression tests exercise the reference file, not their patch. Either client may win.
+
+## 31. What we checked
+
+**Timing:** 110–113
+
+Configuration | Observed result
+--- | ---
+Buggy: 2 clients, capacity 1 | NoOversell violation
+Fixed: 2 clients, capacity 1 | 41 distinct reachable states, no error
+Fixed: 3 clients, capacity 2 | 252 distinct reachable states, no error
+Fixed + fairness: 2 clients | AllReplied checked, no error
+
+**Speaker notes:** Actual preparation runs, TLC tools release v1.7.4, TLC 2.19. See evidence logs. Counts describe these exact configurations and model, not a universal proof. The buggy search stopped at its first violation.
+
+## 32. The remaining obligations
+
+**Timing:** 113–115
+
+Review the code-to-model correspondence.
+
+Revisit the model when the environment changes.
+
+Finite instances do not establish arbitrary client counts.
+
+A specification still needs to express the intended service.
+
+**Speaker notes:** Ask participants to name excluded features: retries, crashes, audit failures, cancellation, processes, database isolation, network loss. A useful method can have an explicit scope without claiming end-to-end verification.
+
+## 33. Exit exercise
+
+**Timing:** 115–120
+
+Why would atomic Reserve hide this bug?
+
+What changes with two server processes?
+
+What does our passing TLC run establish?
+
+**Speaker notes:** Collect responses before giving the answers. Good answers identify the intermediate stale-check state, loss of the one-event-loop assumption, and a finite model result rather than a Python correctness theorem.
+
+## 34. Questions and discussion
+
+**Timing:** 120–165
+
+The trace and TLA+ notation
+
+Model fidelity and LLM extraction
+
+Applying the method to your systems
+
+**Speaker notes:** 45-minute discussion. Suggested split: 15 minutes trace/syntax, 15 minutes model fidelity, 15 minutes applications. The next slides are optional supporting material, not additional required teaching time.
+
+## 35. Optional: safety and progress
+
+**Timing:** Q&A
+
+Eventual response assumes audit completion and scheduling.
+
+```text
+Spec == Init /\ [][Next]_vars
+
+AllReplied == <>Done
+
+FairSpec adds weak fairness to
+dispatch and each per-client action.
+```
+
+**Speaker notes:** Run python3 tools/run_tlc.py live if relevant. Weak fairness of Commit represents the audit eventually completing when a handler awaits it. Remove fairness to expose indefinite stuttering. Safety required no such assumption. Syntax: `[][Next]_vars` means every step satisfies Next or stutters; `<>Done` means Done eventually; `WF_vars(A)` is weak fairness for action A. Source: https://learntla.com/
+
+## 36. Optional: the lock alternative
+
+**Timing:** Q&A
+
+A lock around only the write leaves the check stale.
+
+A lock around check and audit serializes the whole operation.
+
+The all-clients audit gate then needs a different test design.
+
+**Speaker notes:** Source: https://docs.python.org/3/library/asyncio-sync.html. A lock can be a valid repair but the forced test barrier will deadlock if the first handler holds the lock while waiting for all others. Distinguish the production protocol from test instrumentation. A local asyncio lock cannot coordinate separate processes.
+
+## 37. Optional: the next tutorial
+
+**Timing:** Q&A
+
+Retries require request identities and deduplication.
+
+Crashes require recovery and durable state.
+
+A database requires transaction semantics.
+
+Each change adds concrete modelling obligations.
+
+**Speaker notes:** Use participant examples. Avoid promising automatic translation. The reusable workflow is to name the requirement, expose shared state and boundaries, draft a model, review correspondence, inspect a trace, reproduce it and validate a repair. References are in SOURCES.md.
+
+## 38. The model’s state
+
+**Timing:** Reference
+
+Variable | Meaning
+--- | ---
+remaining, booked | Shared stock and successful client IDs
+requests | FIFO sequence of client IDs
+clientPC, workerPC | Per-client control phases
+reply, result | Pending reply and consumed outcome
+
+**Speaker notes:** A set of booked IDs supports reply identity checks. One reply slot per client is sufficient only because the exercise allows one request per client. workerPC=audit remembers a successful check without an extra eligible variable.
+
+## 39. Dispatch
+
+**Timing:** Reference
+
+```tla
+Dispatch ==
+/\ Len(requests) > 0
+/\ LET c == Head(requests) IN
+/\ workerPC[c] = "idle"
+/\ workerPC' = [workerPC EXCEPT ![c] = "check"]
+/\ requests' = Tail(requests)
+/\ UNCHANGED <<remaining, booked,
+               clientPC, reply, result>>
+```
+
+**Speaker notes:** Dispatch removes the FIFO head and starts that handler. It does not touch stock. Point back to Send: one request per client follows from clientPC.
+
+## 40. Receive
+
+**Timing:** Reference
+
+```tla
+Receive(c) ==
+/\ clientPC[c] = "waiting"
+/\ reply[c] # "empty"
+/\ result' = [result EXCEPT ![c] = reply[c]]
+/\ reply' = [reply EXCEPT ![c] = "empty"]
+/\ clientPC' = [clientPC EXCEPT ![c] = "done"]
+/\ UNCHANGED <<remaining, booked,
+               requests, workerPC>>
+```
+
+**Speaker notes:** Receive consumes the mailbox and records the observed result. It does not touch stock. The result variable keeps the reply visible after the mailbox is cleared.
