@@ -13,5 +13,5 @@ It adds:
 - The full flake check, covering both the Python suite and the TLC cases.
 
 Do not use this branch as the LLM input. Use `main` with
-`exercises/LLM_PROMPT.md`, which expects only `SPEC.md` and
+`exercises/STAGE2_EXTRACTION_PROMPT.md`, which expects only `SPEC.md` and
 `code/starter.py`.

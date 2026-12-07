@@ -17,8 +17,8 @@ answer point.
 - [Fixed handler](https://github.com/scidonia/tla-workshop/blob/main/code/reservation.py#L40-L60)
 - [Tests](https://github.com/scidonia/tla-workshop/blob/main/code/test_reservation.py)
 - [Workbook](https://github.com/scidonia/tla-workshop/blob/main/exercises/WORKBOOK.md)
-- [Stage 1 inventory prompt](https://github.com/scidonia/tla-workshop/blob/main/exercises/INVENTORY_PROMPT.md)
-- [Stage 2 extraction prompt](https://github.com/scidonia/tla-workshop/blob/main/exercises/LLM_PROMPT.md)
+- [Stage 1 inventory prompt](https://github.com/scidonia/tla-workshop/blob/main/exercises/STAGE1_INVENTORY_PROMPT.md)
+- [Stage 2 extraction prompt](https://github.com/scidonia/tla-workshop/blob/main/exercises/STAGE2_EXTRACTION_PROMPT.md)
 - [Model review rubric](https://github.com/scidonia/tla-workshop/blob/main/exercises/MODEL_REVIEW.md)
 
 **Reference branch**

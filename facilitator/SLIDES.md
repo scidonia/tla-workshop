@@ -167,7 +167,7 @@ List state and channels. Mark possible scheduling sites.
 Group uninterrupted code into atomic spans.
 Give each critical window a witness and cite the row IDs.
 
-**Speaker notes:** Use INVENTORY_PROMPT.md with SPEC.md and code/starter.py. Pairs can build the four tables by hand or with an LLM. Have them point from their trace to a source span and carry the completed inventory into Stage 2 after the break.
+**Speaker notes:** Use STAGE1_INVENTORY_PROMPT.md with SPEC.md and code/starter.py. Pairs can build the four tables by hand or with an LLM. Have them point from their trace to a source span and carry the completed inventory into Stage 2 after the break.
 
 ## 13. Concurrency as a state transition system
 
@@ -211,7 +211,7 @@ Restate S1–S6, then draft Extracted.tla and Extracted.cfg.
 
 Record two assumptions in the workbook.
 
-**Speaker notes:** Use LLM_PROMPT.md in a fresh chat with those three inputs, or draft by hand. Preserve the observed implementation. Ask pairs to explain what their model remembers across suspension and to justify each action boundary.
+**Speaker notes:** Use STAGE2_EXTRACTION_PROMPT.md in a fresh chat with those three inputs, or draft by hand. Preserve the observed implementation. Ask pairs to explain what their model remembers across suspension and to justify each action boundary.
 
 ## 16. The model review
 

@@ -16,13 +16,28 @@ Show the server and handler on slides 5–6. Ask pairs to predict replies and fi
 
 Ask for a pair's trace before showing slides 8–11. The forced audit gate selects a possible completion schedule. Both handlers read stock 1, remember eligibility and decrement. NoOversell and StockNonnegative fail. Accounting holds, as does ReplySound because both successful replies correspond to bookings. Keep the four-row trace on the worksheet.
 
+The race window:
+
+```mermaid
+sequenceDiagram
+    participant H1 as Handler c1
+    participant H2 as Handler c2
+    participant I as Inventory
+    H1->>I: check remaining=1; eligible=True
+    H2->>I: check remaining=1; eligible=True
+    Note over H1,H2: both handlers suspend at the audit await
+    H1->>I: commit: remaining=0; booked={c1}
+    H2->>I: commit: remaining=-1; booked={c1,c2}
+    Note over I: both replies are ok; capacity is 1
+```
+
 ## 40–55: inventory first, then one worked action
 
-Start Exercise 2 on slide 12. Give pairs five minutes with INVENTORY_PROMPT.md, SPEC.md and starter.py. Trace the check events to their source and fill the four inventory tables. Use the state graphs and Send on slides 13–14 to explain a guard, primed variables and UNCHANGED. Ask pairs to locate Send in their inventory. Slide 35 is the notation lookup. Break at 55.
+Start Exercise 2 on slide 12. Give pairs five minutes with STAGE1_INVENTORY_PROMPT.md, SPEC.md and starter.py. Trace the check events to their source and fill the four inventory tables. Use the state graphs and Send on slides 13–14 to explain a guard, primed variables and UNCHANGED. Ask pairs to locate Send in their inventory. Slide 35 is the notation lookup. Break at 55.
 
 ## 60–80: draft, review, then release the reference
 
-Resume Exercise 2 on slide 15. Use LLM_PROMPT.md with the spec, starter and completed inventory, or build the model manually. Pairs have eight minutes to draft and map their actions to inventory IDs. The Stage 2 response restates S1–S6 before the files. Spend seven minutes on peer review (slide 16). Ask what happens if two handlers pass the availability check, and which assumption permits each action to run atomically.
+Resume Exercise 2 on slide 15. Use STAGE2_EXTRACTION_PROMPT.md with the spec, starter and completed inventory, or build the model manually. Pairs have eight minutes to draft and map their actions to inventory IDs. The Stage 2 response restates S1–S6 before the files. Spend seven minutes on peer review (slide 16). Ask what happens if two handlers pass the availability check, and which assumption permits each action to run atomically.
 
 At minute 75, supply the reference and show the action map, Check and the buggy Commit (slides 17–19). Compare one boundary where a draft and the reference differ. The dispatcher, receipt and remaining reference material are available in the appendix.
 

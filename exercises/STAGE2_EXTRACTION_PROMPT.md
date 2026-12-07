@@ -1,6 +1,6 @@
 # Stage 2 · Generate the TLA+ implementation model
 
-Start a fresh chat. Attach exactly three inputs: `SPEC.md`, `code/starter.py`, and the **completed inventory** produced with [the Stage 1 prompt](INVENTORY_PROMPT.md). Keep the reference model, fixed code, and example traces out of the chat. Copy the prompt below. Save the inputs, prompt, model name/version, available settings, date, and unedited response with your attempt.
+Start a fresh chat. Attach exactly three inputs: `SPEC.md`, `code/starter.py`, and the **completed inventory** produced with [the Stage 1 prompt](STAGE1_INVENTORY_PROMPT.md). Keep the reference model, fixed code, and example traces out of the chat. Copy the prompt below. Save the inputs, prompt, model name/version, available settings, date, and unedited response with your attempt.
 
 ---
 
