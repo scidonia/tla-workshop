@@ -8,6 +8,13 @@ Generate a runnable TLA+ model of the ungated service in `code/starter.py`. Use 
 
 **Check the inventory against the source.** Keep its row IDs. Report only discrepancies or omissions that affect state, guards, scheduling, updates, or observable outcomes. For each, cite the Python statement and say what the model will encode. Identify any unresolved ambiguity and the assumption used to proceed.
 
+**Specify the properties first.** Before the files, restate the safety requirements S1–S6 from `SPEC.md` in this table:
+
+| ID | English requirement | TLA+ predicate or structural argument | What is counted or observed | Kind |
+|---|---|---|---|---|
+
+Use the exact meaning of `SPEC.md`; do not strengthen or weaken a requirement. The inventory supplies transitions, not requirements. Mark `TypeOK` separately as a modeling invariant, not a requirement. S6 is a structural obligation; explain which transitions enforce it. Keep P1 and fairness out of the safety configuration. If a property cannot be expressed as a state invariant, say why and give the transition argument; do not replace it with a weaker invariant. Any property not checked by TLC must be marked unverified.
+
 **Return two complete files** in separate, labelled code blocks.
 
 1. `Extracted.tla` — module `Extracted`, using standard TLA+ modules. Parameterize it by a finite nonempty set of client IDs and a nonnegative initial capacity. Define `Init`, `Next`, `vars`, and `Spec`. Give every action a next-state assignment or an `UNCHANGED` clause for every variable.
@@ -20,7 +27,7 @@ Generate a runnable TLA+ model of the ungated service in `code/starter.py`. Use 
 - Model scheduling and audit resumption without wall-clock time or the forced test gate. Include only source-backed guards and updates. Leave repairs for the repair exercise.
 - Define normal completion from finished work and delivered outcomes. Enable an explicit unchanged step there. Keep TLC deadlock checking enabled so a stranded request or handler remains observable.
 
-**Check the requirements independently.** Define `TypeOK`, `NoOversell` (S1), and `StockNonnegative` (S2). Count successful reservations when recorded, even if a reply is still queued. Give stock an integer type that admits negative values. Define and configure checks for accounting (S3), honest replies (S4), and justified rejection (S5), including replies already consumed. For S6, explain which transitions enforce each at-most-once obligation. A set of booked IDs alone cannot reveal a repeated booking of the same ID. Keep safety predicates out of action guards, state constraints, and terminal conditions. Reserve P1 and its fairness assumptions for the optional progress exercise.
+**Check the requirements independently.** Define `TypeOK` separately as the representation and domain invariant. Define `NoOversell` (S1) and `StockNonnegative` (S2). Count successful reservations when recorded, even if a reply is still queued. Give stock an integer type that admits negative values. Define and configure checks for accounting (S3), honest replies (S4), and justified rejection (S5), including replies already consumed. For S6, explain which transitions enforce each at-most-once obligation. A set of booked IDs alone cannot reveal a repeated booking of the same ID. Keep safety predicates out of action guards, state constraints, and terminal conditions. Reserve P1 and its fairness assumptions for the optional progress exercise.
 
 **Return a compact correspondence review** after the files:
 
