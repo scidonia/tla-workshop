@@ -280,33 +280,6 @@
     "accent": false
   },
   {
-    "title": "Next and Spec",
-    "body": "",
-    "code": "Done == \\A c \\in Clients : clientPC[c] = \"done\"\nFinish == Done /\\ UNCHANGED vars\nNext == Dispatch \\/\n        (\\E c \\in Clients : Send(c) \\/ Check(c) \\/\n         Commit(c) \\/ Receive(c)) \\/ Finish\nSpec == Init /\\ [][Next]_vars",
-    "table": null,
-    "notes": "Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.",
-    "time": "50\u201351",
-    "accent": false
-  },
-  {
-    "title": "Invariants",
-    "body": "",
-    "code": "TypeOK ==\n/\\ remaining \\in (-Cardinality(Clients))..Capacity\n/\\ booked \\subseteq Clients\n/\\ requests \\in Seq(Clients)\n/\\ Len(requests) <= Cardinality(Clients)\n/\\ clientPC \\in [Clients -> {\"ready\", \"waiting\", \"done\"}]\n/\\ workerPC \\in [Clients -> {\"idle\", \"check\", \"audit\", \"done\"}]\n/\\ reply \\in [Clients -> {\"empty\", \"ok\", \"full\"}]\n/\\ result \\in [Clients -> {\"none\", \"ok\", \"full\"}]\n\nNoOversell == Cardinality(booked) <= Capacity\nStockNonnegative == remaining >= 0\nAccounting == remaining + Cardinality(booked) = Capacity\nReplySound == \\A c \\in Clients :\n  (reply[c] = \"ok\" \\/ result[c] = \"ok\") => c \\in booked\nFullWhenExhausted == \\A c \\in Clients :\n  (reply[c] = \"full\" \\/ result[c] = \"full\") => remaining <= 0",
-    "table": null,
-    "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
-    "time": "51\u201353",
-    "accent": false
-  },
-  {
-    "title": "One complete action",
-    "body": "",
-    "code": "Send(c) ==\n    /\\ clientPC[c] = \"ready\"\n    /\\ requests' = Append(requests, c)\n    /\\ clientPC' =\n           [clientPC EXCEPT ![c] = \"waiting\"]\n    /\\ UNCHANGED <<remaining, booked,\n                   workerPC, reply, result>>",
-    "table": null,
-    "notes": "Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 13 for lookup. Break at 55 and resume at 60.",
-    "time": "53\u201355",
-    "accent": false
-  },
-  {
     "title": "Exercise 2: draft the model",
     "body": "Use the spec, starter and completed inventory.\n\nMap Python spans to actions using the inventory IDs.\n\nRestate S1\u2013S6, then draft Extracted.tla and Extracted.cfg.\n\nRecord two assumptions in the workbook.",
     "code": null,
@@ -381,24 +354,6 @@
     ],
     "notes": "Supply the reference now so all pairs can progress. Explain the abstraction of dispatcher scheduling and audit completion. It is not a mechanically verified translation. The test gate is not part of the reference service model.",
     "time": "75\u201376",
-    "accent": false
-  },
-  {
-    "title": "Check",
-    "body": "",
-    "code": "Check(c) ==\n/\\ workerPC[c] = \"check\"\n/\\ IF remaining > 0\n   THEN /\\ workerPC' = [workerPC EXCEPT ![c] = \"audit\"]\n        /\\ UNCHANGED reply\n   ELSE /\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n        /\\ reply' = [reply EXCEPT ![c] = \"full\"]\n/\\ UNCHANGED <<remaining, booked,\n               requests, clientPC, result>>",
-    "table": null,
-    "notes": "Check reads stock and either enters audit or rejects immediately. It does not commit. The audit phase is the remembered successful check; this is the boundary the bug depends on.",
-    "time": "76\u201378",
-    "accent": false
-  },
-  {
-    "title": "Commit",
-    "body": "",
-    "code": "Commit(c) ==\n/\\ workerPC[c] = \"audit\"\n/\\ remaining' = remaining - 1\n/\\ booked' = booked \\cup {c}\n/\\ reply' = [reply EXCEPT ![c] = \"ok\"]\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<requests, clientPC, result>>",
-    "table": null,
-    "notes": "This is the commit extracted from starter.py: audit resumes, stock decreases, the client is booked, and ok is published. There is no post-audit stock guard. The Fixed comparison belongs only to the repair slide; it is not part of the extracted model.",
-    "time": "78\u201380",
     "accent": false
   },
   {
@@ -613,6 +568,24 @@
     "accent": false
   },
   {
+    "title": "Init",
+    "body": "",
+    "code": "Init ==\n/\\ remaining = Capacity\n/\\ booked = {}\n/\\ requests = <<>>\n/\\ clientPC = [c \\in Clients |-> \"ready\"]\n/\\ workerPC = [c \\in Clients |-> \"idle\"]\n/\\ reply = [c \\in Clients |-> \"empty\"]\n/\\ result = [c \\in Clients |-> \"none\"]",
+    "table": null,
+    "notes": "One initial state: full stock, no bookings, empty request sequence, all clients ready, all handlers idle, every mailbox empty and every result empty. No transition has run yet.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "One complete action",
+    "body": "",
+    "code": "Send(c) ==\n    /\\ clientPC[c] = \"ready\"\n    /\\ requests' = Append(requests, c)\n    /\\ clientPC' =\n           [clientPC EXCEPT ![c] = \"waiting\"]\n    /\\ UNCHANGED <<remaining, booked,\n                   workerPC, reply, result>>",
+    "table": null,
+    "notes": "Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 13 for lookup. Break at 55 and resume at 60.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
     "title": "Dispatch",
     "body": "",
     "code": "Dispatch ==\n/\\ Len(requests) > 0\n/\\ LET c == Head(requests) IN\n/\\ workerPC[c] = \"idle\"\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"check\"]\n/\\ requests' = Tail(requests)\n/\\ UNCHANGED <<remaining, booked,\n               clientPC, reply, result>>",
@@ -622,11 +595,47 @@
     "accent": false
   },
   {
+    "title": "Check",
+    "body": "",
+    "code": "Check(c) ==\n/\\ workerPC[c] = \"check\"\n/\\ IF remaining > 0\n   THEN /\\ workerPC' = [workerPC EXCEPT ![c] = \"audit\"]\n        /\\ UNCHANGED reply\n   ELSE /\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n        /\\ reply' = [reply EXCEPT ![c] = \"full\"]\n/\\ UNCHANGED <<remaining, booked,\n               requests, clientPC, result>>",
+    "table": null,
+    "notes": "Check reads stock and either enters audit or rejects immediately. It does not commit. The audit phase is the remembered successful check; this is the boundary the bug depends on.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "Commit",
+    "body": "",
+    "code": "Commit(c) ==\n/\\ workerPC[c] = \"audit\"\n/\\ remaining' = remaining - 1\n/\\ booked' = booked \\cup {c}\n/\\ reply' = [reply EXCEPT ![c] = \"ok\"]\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<requests, clientPC, result>>",
+    "table": null,
+    "notes": "This is the commit extracted from starter.py: audit resumes, stock decreases, the client is booked, and ok is published. There is no post-audit stock guard. The Fixed comparison belongs only to the repair slide; it is not part of the extracted model.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
     "title": "Receive",
     "body": "",
     "code": "Receive(c) ==\n/\\ clientPC[c] = \"waiting\"\n/\\ reply[c] # \"empty\"\n/\\ result' = [result EXCEPT ![c] = reply[c]]\n/\\ reply' = [reply EXCEPT ![c] = \"empty\"]\n/\\ clientPC' = [clientPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<remaining, booked,\n               requests, workerPC>>",
     "table": null,
     "notes": "Receive consumes the mailbox and records the observed result. It does not touch stock. The result variable keeps the reply visible after the mailbox is cleared.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "Next and Spec",
+    "body": "",
+    "code": "Done == \\A c \\in Clients : clientPC[c] = \"done\"\nFinish == Done /\\ UNCHANGED vars\nNext == Dispatch \\/\n        (\\E c \\in Clients : Send(c) \\/ Check(c) \\/\n         Commit(c) \\/ Receive(c)) \\/ Finish\nSpec == Init /\\ [][Next]_vars",
+    "table": null,
+    "notes": "Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "Invariants",
+    "body": "",
+    "code": "TypeOK ==\n/\\ remaining \\in (-Cardinality(Clients))..Capacity\n/\\ booked \\subseteq Clients\n/\\ requests \\in Seq(Clients)\n/\\ Len(requests) <= Cardinality(Clients)\n/\\ clientPC \\in [Clients -> {\"ready\", \"waiting\", \"done\"}]\n/\\ workerPC \\in [Clients -> {\"idle\", \"check\", \"audit\", \"done\"}]\n/\\ reply \\in [Clients -> {\"empty\", \"ok\", \"full\"}]\n/\\ result \\in [Clients -> {\"none\", \"ok\", \"full\"}]\n\nNoOversell == Cardinality(booked) <= Capacity\nStockNonnegative == remaining >= 0\nAccounting == remaining + Cardinality(booked) = Capacity\nReplySound == \\A c \\in Clients :\n  (reply[c] = \"ok\" \\/ result[c] = \"ok\") => c \\in booked\nFullWhenExhausted == \\A c \\in Clients :\n  (reply[c] = \"full\" \\/ result[c] = \"full\") => remaining <= 0",
+    "table": null,
+    "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
     "time": "Reference",
     "accent": false
   }

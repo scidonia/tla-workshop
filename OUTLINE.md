@@ -17,17 +17,17 @@ Participants will be able to reproduce a check-then-act race, identify suspensio
 | 16–31 | 15 | Exercise 1 in pairs | 7 | Record the forced interleaving and explain the sequential result |
 | 31–40 | 9 | Compare traces and requirements | 8–11 | Identify two violated requirements and one that still holds |
 | 40–45 | 5 | Exercise 2, Stage 1 inventory | 12 | Cite Python spans and give a critical-window witness |
-| 45–55 | 10 | State transitions, syntax, spec and one action | 13–17 | Read the syntax, Spec, invariants and Send |
+| 45–55 | 10 | State transitions and notation | 13–14 | Read notation and the state transition |
 | 55–60 | 5 | Break | — | Keep the Stage 1 inventory for the draft |
-| 60–75 | 15 | Exercise 2, Stage 2 draft and peer review | 18–19 | Map source spans to actions with inventory IDs and state two assumptions |
-| 75–80 | 5 | Release the reference and compare the handler actions | 20–22 | Explain how the model remembers the outcome of the check |
-| 80–95 | 15 | Facilitator walkthrough of the TLC counterexample | 23–26 | Match states 7–9 to the four Python events |
-| 95–105 | 10 | Exercise 3 in pairs | 27 | Run the edited starter under the forced schedule and identify the model change |
-| 105–110 | 5 | Compare repairs and check the fixed model | 28–30 | Compare replies, stock and TLC results |
-| 110–120 | 10 | Bounds, transfer and exit exercise | 31–33 | Qualify the finite check |
-| 120–165 | 45 | Questions and optional examples | 34–37; appendix 38–40 | Apply the method to participants' systems |
+| 60–75 | 15 | Exercise 2, Stage 2 draft and peer review | 15–16 | Map source spans to actions with inventory IDs and state two assumptions |
+| 75–80 | 5 | Release the reference and walk the complete model in order | 17; appendix 33–41 | Trace Init through Send, Dispatch, Check, Commit, Receive, Next/Spec and invariants |
+| 80–95 | 15 | Facilitator walkthrough of the TLC counterexample | 18–21 | Match states 7–9 to the four Python events |
+| 95–105 | 10 | Exercise 3 in pairs | 22 | Run the edited starter under the forced schedule and identify the model change |
+| 105–110 | 5 | Compare repairs and check the fixed model | 23–25 | Compare replies, stock and TLC results |
+| 110–120 | 10 | Bounds, transfer and exit exercise | 26–28 | Qualify the finite check |
+| 120–165 | 45 | Questions and optional examples | 29–32; appendix 33–41 | Apply the method to participants' systems |
 
-Exercise 2 uses 20 minutes of pair work across the break: five for inventory, eight for drafting and seven for review. At minute 75, supply the reference even if a draft has syntax errors. Slides 13, 15 and 16 cover notation, Spec and invariants; slide 14 is the state-transition diagram; slides 38–40 give further model detail.
+Exercise 2 uses 20 minutes of pair work across the break: five for inventory, eight for drafting and seven for review. At minute 75, supply the reference even if a draft has syntax errors. Slides 13–14 cover notation and the state-transition diagram. The complete model, in order, is appendix 33–41: state, Init, Send, Dispatch, Check, Commit, Receive, Next/Spec, invariants.
 
 ## Pedagogical choices
 

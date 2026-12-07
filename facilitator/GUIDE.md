@@ -31,25 +31,25 @@ sequenceDiagram
     Note over I: both replies are ok; capacity is 1
 ```
 
-## 40–55: inventory first, then one worked action
+## 40–55: inventory, notation and the model appendix
 
-Start Exercise 2 on slide 12. Give pairs five minutes with STAGE1_INVENTORY_PROMPT.md, SPEC.md and starter.py. Trace the check events to their source and fill the four inventory tables. Use the notation on slide 13, the state graph on slide 14, Spec on slide 15 and invariants on slide 16. Read Send and its guard, updates and frame on slide 17. Ask pairs to locate Send in their inventory. Slide 13 is the notation lookup. Break at 55.
+Start Exercise 2 on slide 12. Give pairs five minutes with STAGE1_INVENTORY_PROMPT.md, SPEC.md and starter.py. Trace the check events to their source and fill the four inventory tables. Use the notation on slide 13 and the state graph on slide 14. The complete model is appendix 33–41, shown at minute 75. Ask pairs to locate Send in their inventory; Send is slide 35. Slide 13 is the notation lookup. Break at 55.
 
 ## 60–80: draft, review, then release the reference
 
-Resume Exercise 2 on slide 18. Use STAGE2_EXTRACTION_PROMPT.md with the spec, starter and completed inventory, or build the model manually. Pairs have eight minutes to draft and map their actions to inventory IDs. The Stage 2 response restates S1–S6 before the files. Spend seven minutes on peer review (slide 19). Ask what happens if two handlers pass the availability check, and which assumption permits each action to run atomically.
+Resume Exercise 2 on slide 15. Use STAGE2_EXTRACTION_PROMPT.md with the spec, starter and completed inventory, or build the model manually. Pairs have eight minutes to draft and map their actions to inventory IDs. The Stage 2 response restates S1–S6 before the files. Spend seven minutes on peer review (slide 16). Ask what happens if two handlers pass the availability check, and which assumption permits each action to run atomically.
 
-At minute 75, supply the reference and show the action map, Check and the buggy Commit (slides 20–22). Compare one boundary where a draft and the reference differ. The dispatcher, receipt and remaining reference material are available in the appendix.
+At minute 75, supply the reference and show the action map on slide 17. Walk the complete model appendix 33–41 in order: state, Init, Send, Dispatch, Check, Commit, Receive, Next/Spec, invariants. Compare one boundary where a draft and the reference differ.
 
 ## 80–95: TLC walkthrough
 
-Use slides 23–26. Run the buggy configuration, locate the first violating state and work back to the two successful checks. Have pairs put their Exercise 1 trace beside TLC states 7–9. Ask which events have happened at state 7, while stock is still 1. The witness should agree on these events even if the client order differs.
+Use slides 18–21. Run the buggy configuration, locate the first violating state and work back to the two successful checks. Have pairs put their Exercise 1 trace beside TLC states 7–9. Ask which events have happened at state 7, while stock is still 1. The witness should agree on these events even if the client order differs.
 
 ## 95–110: Exercise 3 and repair comparison
 
-Keep slide 27 on screen for ten minutes. Pairs patch their own starter, retain the asynchronous audit and rejection reply, and run their patch under the forced schedule. Ask them to mark the matching change in the model. At minute 105, show the repaired Python and model guard (slides 28–29). Use slide 30 for the reference run and fixed TLC checks. Compare the number of successes and remaining stock with the pairs' results. Either client may win.
+Keep slide 22 on screen for ten minutes. Pairs patch their own starter, retain the asynchronous audit and rejection reply, and run their patch under the forced schedule. Ask them to mark the matching change in the model. At minute 105, show the repaired Python and model guard (slides 23–24). Use slide 25 for the reference run and fixed TLC checks. Compare the number of successes and remaining stock with the pairs' results. Either client may win.
 
-If a pair proposes a lock, ask what happens to the stale eligibility decision with a write-only lock. A lock held across audit can block the forced test gate waiting for a second arrival. The lock alternative is on slide 36 for discussion.
+If a pair proposes a lock, ask what happens to the stale eligibility decision with a write-only lock. A lock held across audit can block the forced test gate waiting for a second arrival. The lock alternative is on slide 31 for discussion.
 
 ## 110–120: limits and transfer
 

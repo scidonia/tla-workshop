@@ -73,7 +73,7 @@ answer point.
 
 - Start Exercise 2. Open the Stage 1 prompt, spec and starter. Allow five minutes for the four tables.
 - Ask for the source span and scheduling site behind one row of the Python trace.
-- Use the notation on slide 13, then the state diamond and lattice on slide 14, Spec on 15 and invariants on 16. Read Send on slide 17 together. Find its guard, updates and unchanged variables.
+- Use the notation on slide 13 and the state diamond and lattice on slide 14. The complete model is appendix 33-41, shown after the draft. Read Send on slide 35 together. Find its guard, updates and unchanged variables.
 
 ## Card 5 — 55–60, break
 
@@ -83,7 +83,7 @@ answer point.
 
 - At 60, start the draft using the spec, starter and inventory. Map spans by ID and record two abstraction assumptions.
 - At 68, exchange drafts. Can the two handlers in the Python trace take the same steps in this model?
-- At 75, release the mapping and reference model. Show the map, Check and the buggy Commit. Ask how a successful check is remembered.
+- At 75, release the mapping and reference model. Show the map on slide 17 and walk appendix 33-41 in order. Ask how a successful check is remembered.
 
 ## Card 7 — 80–95, slides 23–26
 
@@ -92,9 +92,9 @@ answer point.
 
 ## Card 8 — 95–110, slides 27–30
 
-- Leave slide 27 up until minute 105. Pairs patch and run their own starter with `--schedule forced`. Ask them to mark the matching model change.
-- At 105, show the fixed handler and model guard. Check one success, one rejection and stock zero.
-- Run the fixed configs and reference regression suite shown on slide 30. The suite exercises `reservation.py`; check the participants' own run separately.
+- Leave slide 22 up until minute 105. Pairs patch and run their own starter with `--schedule forced`. Ask them to mark the matching model change.
+- At 105, show the fixed handler and model guard (slides 23-24). Check one success, one rejection and stock zero.
+- Run the fixed configs and reference regression suite shown on slide 25. The suite exercises `reservation.py`; check the participants' own run separately.
 
 ## Card 9 — 110–120, slides 31–33
 
@@ -104,7 +104,7 @@ answer point.
 ## Card 10 — 120–165, slides 34–37 and appendix
 
 - Invite questions on the trace, model fidelity and applications. Open the fairness, lock or extension slide if the topic comes up.
-- For lookup, slide 13 has the notation, 15 Spec, 16 invariants; 38 the model state, 39 dispatch, and 40 receipt.
+- For lookup, slide 13 has the notation; appendix 33-41 is the complete model in order (state, Init, Send, Dispatch, Check, Commit, Receive, Next/Spec, invariants).
 
 ## If something fails
 
