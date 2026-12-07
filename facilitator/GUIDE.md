@@ -8,35 +8,33 @@ Run every command in SETUP.md. Keep the terminal font readable. Open starter.py,
 
 Say: “We have one ticket and two clients. Which outcomes should the service allow?” Accept either winner, reject two successes. Ask for both a safety statement and a progress statement. Explain the single-process scope early so nobody assumes the queues model a failure-prone network.
 
-## 10–25: inspect the implementation
+## 10–31: predict and run both Python schedules
 
-Walk through the client, request queue, dispatcher, handler and reply queue. Run the sequential starter. Ask whether this result establishes safety under concurrency. Point to eligible being computed before await. Explain that a coroutine can suspend while another coroutine operates on the same inventory. The GIL is irrelevant to this logical race.
+Show the server and handler on slides 5–6. Ask pairs to predict replies and final stock for both schedules while the handler is still visible. On slide 7, leave the two commands on screen for fifteen minutes. Each pair records the two checks and two commits, identifies the await and explains why its sequential run misses this interleaving.
 
-## 25–40: reproduce it
+## 31–40: debrief Exercise 1
 
-Pairs run the forced schedule. The barrier makes all clients arrive at audit before any resumes. It is test instrumentation in the dependency, not part of the service's product specification. It does not invent a shared-state operation; it selects an adversarial completion schedule. Demonstrate the same gate with the repaired code later.
+Ask for a pair's trace before showing slides 8–11. The forced audit gate selects a possible completion schedule. Both handlers read stock 1, remember eligibility and decrement. NoOversell and StockNonnegative fail. Accounting holds, as does ReplySound because both successful replies correspond to bookings. Keep the four-row trace on the worksheet.
 
-Answer: both clients read stock 1, both remember eligibility, both decrement. NoOversell and StockNonnegative fail. Accounting holds. ReplySound holds because each ok really has a corresponding booking, even though too many bookings exist.
+## 40–55: inventory first, then one worked action
 
-## 40–55: teach only the needed TLA+
+Start Exercise 2 on slide 12. Give pairs five minutes with INVENTORY_PROMPT.md, SPEC.md and starter.py. Trace the check events to their source and fill the four inventory tables. Use the state graphs and Send on slides 13–14 to explain a guard, primed variables and UNCHANGED. Ask pairs to locate Send in their inventory. Slide 35 is the notation lookup. Break at 55.
 
-A state assigns values to variables. An action relates the current state to the next state. `x'` means next-state x. `/\` means and, `\/` means or. A guard must hold before the action can occur. A disabled action is not an exception. `UNCHANGED` constrains variables not updated by that action. Explain a function indexed by client IDs and a FIFO sequence. `Init /\ [][Next]_vars` allows steps satisfying Next or stuttering. An invariant is checked in every reachable state.
+## 60–80: draft, review, then release the reference
 
-Use slide 15 (`Send`) as the first complete example. Slides 16–21 show `Dispatch`, `Check`, `Commit`, `Receive`, `Next`/`Spec`, and the invariants in order; use them instead of opening the model file. Ask learners which code boundary requires the `Check`/`Commit` separation. Do not spend this session teaching arbitrary temporal logic or PlusCal syntax.
+Resume Exercise 2 on slide 15. Use LLM_PROMPT.md with the spec, starter and completed inventory, or build the model manually. Pairs have eight minutes to draft and map their actions to inventory IDs. The Stage 2 response restates S1–S6 before the files. Spend seven minutes on peer review (slide 16). Ask what happens if two handlers pass the availability check, and which assumption permits each action to run atomically.
 
-## 60–80: draft and audit
-
-Run Stage 1 with code and specification only: the four inventory tables. Then run Stage 2 with the completed inventory; the response must restate S1–S6 before the files. Each pair marks guard boundaries before asking an LLM. Pairs with no model access use the mapping worksheet. Review generated actions before running TLC. Look especially for invented fresh availability checks and an atomic Reserve action. Parser errors are normal; semantic drift during a syntax fix is the more consequential risk. Supply the reference at minute 75.
+At minute 75, supply the reference and show the action map, Check and the buggy Commit (slides 17–19). Compare one boundary where a draft and the reference differ. The dispatcher, receipt and remaining reference material are available in the appendix.
 
 ## 80–95: TLC walkthrough
 
-Run the buggy configuration. Find the violating state, identify the last successful operation, and trace back to both checks. A counterexample is an execution explanation, not simply a red status. Require the link to the forced Python run. Exact trace order may differ between TLC versions or search settings.
+Use slides 20–23. Run the buggy configuration, locate the first violating state and work back to the two successful checks. Have pairs put their Exercise 1 trace beside TLC states 7–9. Ask which events have happened at state 7, while stock is still 1. The witness should agree on these events even if the client order differs.
 
-## 95–110: Exercise 3 — repair and compare
+## 95–110: Exercise 3 and repair comparison
 
-Let pairs propose repairs first. The provided fix performs a fresh availability check after audit and immediately updates shared stock. There is no await in that critical span. Keep the initial check as an optional fast path. Run identical forced scheduling before and after. Check fixed.cfg and fixed-3clients.cfg. Tests assert the number of successful replies, not the identity of the winner.
+Keep slide 24 on screen for ten minutes. Pairs patch their own starter, retain the asynchronous audit and rejection reply, and run their patch under the forced schedule. Ask them to mark the matching change in the model. At minute 105, show the repaired Python and model guard (slides 25–26). Use slide 27 for the reference run and fixed TLC checks. Compare the number of successes and remaining stock with the pairs' results. Either client may win.
 
-A lock around only the decrement is insufficient: both requests may already have passed the stale check. A lock around check+audit+commit can serialize correctly, but the forced audit gate would then deadlock waiting for contenders that cannot enter the critical section. Use this to distinguish production synchronization from test scheduling. It also shows why changing a repair requires changing the test harness thoughtfully.
+If a pair proposes a lock, ask what happens to the stale eligibility decision with a write-only lock. A lock held across audit can block the forced test gate waiting for a second arrival. The lock alternative is on slide 33 for discussion.
 
 ## 110–120: limits and transfer
 
@@ -44,7 +42,7 @@ Ask what a green finite TLC result means. Accept the wording in MODEL_REVIEW.md.
 
 ## 120–165: question session
 
-Use 120–135 for questions about the trace and syntax, 135–150 for model fidelity and AI-assisted extraction, and 150–165 for applying the method to participants' systems. These are prompts, not mandatory lectures. Slides 33–35 are optional answers.
+Use 120–135 for questions about the trace and syntax, 135–150 for model fidelity and AI-assisted extraction, and 150–165 for applying the method to participants' systems. These are prompts, not mandatory lectures. Slides 32–34 cover optional topics. Slides 35–40 are lookup material.
 
 ### Likely questions
 

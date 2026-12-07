@@ -58,15 +58,15 @@
       ],
       [
         "00\u201340",
-        "Python, sequential tests and the race"
+        "Predict, run and explain two Python schedules"
       ],
       [
         "40\u201360",
-        "TLA+ essentials and a short break"
+        "Inventory, one TLA+ action and a break"
       ],
       [
         "60\u201395",
-        "Extract, review and model-check"
+        "Extract, review and trace the model"
       ],
       [
         "95\u2013120",
@@ -120,8 +120,26 @@
     "body": "",
     "code": "eligible = inventory.remaining > 0\nif eligible:\n    await audit.record_attempt(client)\n    inventory.remaining -= 1\n    inventory.booked.add(client)\n    outcome = \"ok\"\nelse:\n    outcome = \"full\"\nreplies[client].put_nowait(outcome)",
     "table": null,
-    "notes": "Excerpt from code/starter.py, with tracing removed. Ask which objects are shared and which values are local. eligible records an earlier observation. Do not reveal the repair yet.",
-    "time": "13\u201317",
+    "notes": "Read the handler aloud with the code visible. Before running either schedule, ask pairs to write down the replies and final stock they expect for each. Let them finish before advancing.",
+    "time": "13\u201316",
+    "accent": false
+  },
+  {
+    "title": "Exercise 1: run both schedules",
+    "body": "Write down both predictions before running either command.\nRecord both checks and both commits in the forced run.\nExplain why the sequential run misses this interleaving.",
+    "code": "python3 code/starter.py --schedule sequential\npython3 code/starter.py --schedule forced",
+    "table": null,
+    "notes": "Give pairs the full fifteen minutes with Exercise 1. Ask them to identify the await in their four-row trace and test the requirements against the final stock and bookings. Collect a prediction and a trace before projecting either result.",
+    "time": "16\u201331",
+    "accent": true
+  },
+  {
+    "title": "The sequential test passes",
+    "body": "",
+    "code": "python3 code/starter.py --schedule sequential\n\ncheck c1: remaining=1, eligible=True\ncommit c1: remaining=0\ncheck c2: remaining=0, eligible=False\n\nreplies=[\"ok\", \"full\"]\nSAFE",
+    "table": null,
+    "notes": "Compare the sequential output with the predictions. Ask which orderings this run exercises. The slide abbreviates the full trace.",
+    "time": "31\u201333",
     "accent": false
   },
   {
@@ -130,26 +148,8 @@
     "code": null,
     "table": null,
     "notes": "Use the exact audit stub in the source. asyncio.sleep(0) deliberately yields. Not every await must suspend, but this one can. Synchronous check/update spans do not yield to another task in the stated environment. Source: https://docs.python.org/3/library/asyncio-task.html",
-    "time": "17\u201321",
+    "time": "33\u201335",
     "accent": false
-  },
-  {
-    "title": "The sequential test passes",
-    "body": "",
-    "code": "python3 code/starter.py --schedule sequential\n\ncheck c1: remaining=1, eligible=True\ncommit c1: remaining=0\ncheck c2: remaining=0, eligible=False\n\nreplies=[\"ok\", \"full\"]\nSAFE",
-    "table": null,
-    "notes": "Run the real command. The slide abbreviates the full trace and uses JSON-style quote marks for readability. Ask what schedules this test never exercised. A passing test is useful evidence but only for the tested execution.",
-    "time": "21\u201325",
-    "accent": false
-  },
-  {
-    "title": "Exercise 1: force the race",
-    "body": "Predict first. Then run.\nRecord both checks and both commits.\nWhich requirement fails?",
-    "code": "python3 code/starter.py --schedule forced",
-    "table": null,
-    "notes": "Allow pairs about six minutes before debriefing. The test audit waits until all clients have arrived before releasing them. The model later abstracts arbitrary audit completion instead of carrying this test gate.",
-    "time": "25\u201331",
-    "accent": true
   },
   {
     "title": "Both clients saw one ticket",
@@ -183,7 +183,7 @@
       ]
     ],
     "notes": "Client names are illustrative; the supplied forced Python run normally releases the second arriver first. The winner is not specified. This is a check-then-act race, not a lost-update example.",
-    "time": "31\u201336",
+    "time": "35\u201338",
     "accent": false
   },
   {
@@ -192,8 +192,17 @@
     "code": "remaining + number_of_bookings == capacity\n\n       -1 + 2 == 1",
     "table": null,
     "notes": "Ask whether the accounting invariant catches the failure. It does not. Both NoOversell and StockNonnegative express constraints that accounting alone misses. This motivates deriving properties from the actual requirement.",
-    "time": "36\u201340",
+    "time": "38\u201340",
     "accent": false
+  },
+  {
+    "title": "Exercise 2: inventory the Python",
+    "body": "Start from your four-row trace and the Python source.\nList state and channels. Mark possible scheduling sites.\nGroup uninterrupted code into atomic spans.\nGive each critical window a witness and cite the row IDs.",
+    "code": null,
+    "table": null,
+    "notes": "Use INVENTORY_PROMPT.md with SPEC.md and code/starter.py. Pairs can build the four tables by hand or with an LLM. Have them point from their trace to a source span and carry the completed inventory into Stage 2 after the break.",
+    "time": "40\u201345",
+    "accent": true
   },
   {
     "title": "Concurrency as a state transition system",
@@ -204,88 +213,8 @@
       "images/state-diamond.png",
       "images/interleaving-lattice.png"
     ],
-    "notes": "A state assigns values to shared and local variables. A transition is one task's next step. Every A or B step here is enabled only when x > 0 and updates x' = x - 1, so it reads the previous x. Starting at x = 2, each task decrements once; both paths finish at x = 0, but the intermediate state records who went first. The lattice is a separate scheduling example: two tasks with two steps each have six orders; three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. The next slides give the notation and actions. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md",
-    "time": "40\u201343",
-    "accent": false
-  },
-  {
-    "title": "Notation for this workshop",
-    "body": "",
-    "code": null,
-    "table": [
-      [
-        "Notation",
-        "Read it as"
-      ],
-      [
-        "x'",
-        "x in the next state"
-      ],
-      [
-        "/\\   \\/   ~",
-        "and   /   or   /   not"
-      ],
-      [
-        "UNCHANGED x",
-        "x keeps its current value"
-      ],
-      [
-        "[c \\in Clients |-> value]",
-        "A function indexed by client"
-      ],
-      [
-        "[f EXCEPT ![c] = v]",
-        "f with c mapped to v"
-      ],
-      [
-        "\\E c \\in S : P   /   \\A c \\in S : P",
-        "some / every c in S satisfies P"
-      ],
-      [
-        "IF P THEN a ELSE b",
-        "conditional expression"
-      ],
-      [
-        "Cardinality(S)",
-        "number of elements in S"
-      ],
-      [
-        "Append(q, c), Head(q), Tail(q)",
-        "FIFO sequence operations"
-      ]
-    ],
-    "notes": "Read the table left to right. `!` in `EXCEPT` marks the update path, not negation; negation is `~`. `EXCEPT` builds a new function and does not mutate. `\\E` means there exists; `\\A` means for all. `IF ... THEN ... ELSE ...` is an expression. `Cardinality(S)` counts a finite set. `<<a, b>>` is a tuple, used by `UNCHANGED <<x, y>>`. `[Next]_vars` means a `Next` step or a stutter step. `LET x == e IN P` introduces a local definition. `#` means not equal; `\\cup` is set union; `\\subseteq` is subset. A guard is a conjunct that must hold for the action to be enabled; a disabled action is not an error. Source: https://learntla.com/",
-    "time": "43\u201346",
-    "accent": false
-  },
-  {
-    "title": "The model\u2019s state",
-    "body": "",
-    "code": null,
-    "table": [
-      [
-        "Variable",
-        "Meaning"
-      ],
-      [
-        "remaining, booked",
-        "Shared stock and successful client IDs"
-      ],
-      [
-        "requests",
-        "FIFO sequence of client IDs"
-      ],
-      [
-        "clientPC, workerPC",
-        "Per-client control phases"
-      ],
-      [
-        "reply, result",
-        "Pending reply and consumed outcome"
-      ]
-    ],
-    "notes": "A set of booked IDs supports reply identity checks. One reply slot per client is sufficient only because the exercise allows one request per client. workerPC=audit remembers a successful check without an extra eligible variable.",
-    "time": "46\u201349",
+    "notes": "A state assigns values to shared and local variables. A transition is one task's next step. Every A or B step here is enabled only when x > 0 and updates x' = x - 1, so it reads the previous x. Starting at x = 2, each task decrements once; both paths finish at x = 0, but the intermediate state records who went first. The lattice is a separate scheduling example: two tasks with two steps each have six orders; three tasks give 90; five give 113,400; n tasks with k steps each give (nk)!/(k!)^n. This is why we do not enumerate interleavings by hand, and why TLC explores reachable states. Avoid teaching all of temporal logic here: actions are predicates, and TLC checks the finite configured model. Turn to Send for a worked action. Source: https://github.com/tlaplus/tlaplus/blob/master/USE.md",
+    "time": "45\u201350",
     "accent": false
   },
   {
@@ -293,89 +222,17 @@
     "body": "",
     "code": "Send(c) ==\n    /\\ clientPC[c] = \"ready\"\n    /\\ requests' = Append(requests, c)\n    /\\ clientPC' =\n           [clientPC EXCEPT ![c] = \"waiting\"]\n    /\\ UNCHANGED <<remaining, booked,\n                   workerPC, reply, result>>",
     "table": null,
-    "notes": "Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\\ is conjunction.",
-    "time": "49\u201352",
+    "notes": "Read each conjunct. The first is a guard. Two variables change and all others are constrained to stay equal. TLA+ does not implicitly preserve variables omitted from an action. Syntax: [f EXCEPT ![c] = v] evaluates to a new function; <<a, b>> is a tuple; UNCHANGED <<x, y>> says both variables keep their values. /\\ is conjunction. Ask pairs to find the corresponding send span in their inventory. The notation table is on slide 35 for lookup. Break at 55 and resume at 60.",
+    "time": "50\u201355",
     "accent": false
   },
   {
-    "title": "Dispatch",
-    "body": "",
-    "code": "Dispatch ==\n/\\ Len(requests) > 0\n/\\ LET c == Head(requests) IN\n/\\ workerPC[c] = \"idle\"\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"check\"]\n/\\ requests' = Tail(requests)\n/\\ UNCHANGED <<remaining, booked,\n               clientPC, reply, result>>",
-    "table": null,
-    "notes": "Dispatch removes the FIFO head and starts that handler. It does not touch stock. Point back to Send: one request per client follows from clientPC.",
-    "time": "TLA+ excerpt",
-    "accent": false
-  },
-  {
-    "title": "Check",
-    "body": "",
-    "code": "Check(c) ==\n/\\ workerPC[c] = \"check\"\n/\\ IF remaining > 0\n   THEN /\\ workerPC' = [workerPC EXCEPT ![c] = \"audit\"]\n        /\\ UNCHANGED reply\n   ELSE /\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n        /\\ reply' = [reply EXCEPT ![c] = \"full\"]\n        /\\ UNCHANGED <<remaining, booked,\n                       requests, clientPC, result>>",
-    "table": null,
-    "notes": "Check reads stock and either enters audit or rejects immediately. It does not commit. The audit phase is the remembered successful check; this is the boundary the bug depends on.",
-    "time": "TLA+ excerpt",
-    "accent": false
-  },
-  {
-    "title": "Commit",
-    "body": "",
-    "code": "Commit(c) ==\n/\\ workerPC[c] = \"audit\"\n/\\ remaining' = remaining - 1\n/\\ booked' = booked \\cup {c}\n/\\ reply' = [reply EXCEPT ![c] = \"ok\"]\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<requests, clientPC, result>>",
-    "table": null,
-    "notes": "This is the commit extracted from starter.py: audit resumes, stock decreases, the client is booked, and ok is published. There is no post-audit stock guard. The Fixed comparison belongs only to the repair slide; it is not part of the extracted model.",
-    "time": "TLA+ excerpt",
-    "accent": false
-  },
-  {
-    "title": "Receive",
-    "body": "",
-    "code": "Receive(c) ==\n/\\ clientPC[c] = \"waiting\"\n/\\ reply[c] # \"empty\"\n/\\ result' = [result EXCEPT ![c] = reply[c]]\n/\\ reply' = [reply EXCEPT ![c] = \"empty\"]\n/\\ clientPC' = [clientPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<remaining, booked,\n               requests, workerPC>>",
-    "table": null,
-    "notes": "Receive consumes the mailbox and records the observed result. It does not touch stock. The result variable keeps the reply visible after the mailbox is cleared.",
-    "time": "TLA+ excerpt",
-    "accent": false
-  },
-  {
-    "title": "Next and Spec",
-    "body": "",
-    "code": "Done == \\A c \\in Clients : clientPC[c] = \"done\"\nFinish == Done /\\ UNCHANGED vars\nNext == Dispatch \\/\n        (\\E c \\in Clients : Send(c) \\/ Check(c) \\/\n         Commit(c) \\/ Receive(c)) \\/ Finish\nSpec == Init /\\ [][Next]_vars",
-    "table": null,
-    "notes": "Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.",
-    "time": "TLA+ excerpt",
-    "accent": false
-  },
-  {
-    "title": "Invariants",
-    "body": "",
-    "code": "TypeOK ==\n/\\ remaining \\in (-Cardinality(Clients))..Capacity\n/\\ booked \\subseteq Clients\n/\\ requests \\in Seq(Clients)\n/\\ Len(requests) <= Cardinality(Clients)\n/\\ clientPC \\in [Clients -> {\"ready\", \"waiting\", \"done\"}]\n/\\ workerPC \\in [Clients -> {\"idle\", \"check\", \"audit\", \"done\"}]\n/\\ reply \\in [Clients -> {\"empty\", \"ok\", \"full\"}]\n/\\ result \\in [Clients -> {\"none\", \"ok\", \"full\"}]\n\nNoOversell == Cardinality(booked) <= Capacity\nStockNonnegative == remaining >= 0\nAccounting == remaining + Cardinality(booked) = Capacity\nReplySound == \\A c \\in Clients :\n  (reply[c] = \"ok\" \\/ result[c] = \"ok\") => c \\in booked\nFullWhenExhausted == \\A c \\in Clients :\n  (reply[c] = \"full\" \\/ result[c] = \"full\") => remaining <= 0",
-    "table": null,
-    "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
-    "time": "TLA+ excerpt",
-    "accent": false
-  },
-  {
-    "title": "The crucial action boundary",
-    "body": "Check reads availability and enters the audit phase.\n\nCommit resumes after audit and allocates the ticket.\n\nThe model must preserve the state between them.",
+    "title": "Exercise 2: draft the model",
+    "body": "Use the spec, starter and completed inventory.\n\nMap Python spans to actions using the inventory IDs.\n\nRestate S1\u2013S6, then draft Extracted.tla and Extracted.cfg.\n\nRecord two assumptions in the workbook.",
     "code": null,
     "table": null,
-    "notes": "An atomic reserve model would encode a stronger implementation. Check and Commit must be separate because another handler can act during audit. Commit includes reply publication because there is no further await before put_nowait.",
-    "time": "52\u201355",
-    "accent": false
-  },
-  {
-    "title": "Exercise 2: inventory and extraction",
-    "body": "Stage 1: four inventory tables\n\nstate/channels \u00b7 scheduling sites \u00b7 atomic spans \u00b7 critical windows\n\nStage 2: attach inventory; restate S1\u2013S6\n\nOutput: Extracted.tla + Extracted.cfg",
-    "code": null,
-    "table": null,
-    "notes": "Two stages. Stage 1 uses INVENTORY_PROMPT.md with SPEC.md and code/starter.py; produce the four tables. Stage 2 uses LLM_PROMPT.md; attach the completed inventory as a fourth input. The response must restate S1\u2013S6 before the two files, then give the correspondence review and TLC command. Timing: 5 minutes inventory, 5 minutes draft, 7 minutes review, 3 minutes reconcile. No LLM access is needed: pairs can use the worksheet and reference skeleton.",
-    "time": "60\u201363",
-    "accent": true
-  },
-  {
-    "title": "A repeatable LLM prompt",
-    "body": "Preserve the actual implementation, including mistakes.\n\nExplain each atomic action with a code span.\n\nKeep requirements as independent invariants.\n\nList every abstraction and environmental assumption.",
-    "code": null,
-    "table": null,
-    "notes": "The full copyable prompt is in the pack. Save the exact input and model version. This pack has not measured an extraction success rate. Repeatability concerns the controlled inputs and review procedure, not identical generated text.",
-    "time": "63\u201368",
+    "notes": "Use LLM_PROMPT.md in a fresh chat with those three inputs, or draft by hand. Preserve the observed implementation. Ask pairs to explain what their model remembers across suspension and to justify each action boundary.",
+    "time": "60\u201368",
     "accent": false
   },
   {
@@ -408,7 +265,7 @@
         "NoOversell inserted as an action guard"
       ]
     ],
-    "notes": "Have pairs exchange drafts. A green result for the wrong model is not useful. Correct parser errors without casually changing semantics. The rubric has ten rows and explicit critical checks.",
+    "notes": "Have pairs exchange drafts. A green result for the wrong model is not useful. Correct parser errors without casually changing semantics. The rubric has ten rows and explicit critical checks. Mark each critical-window ID in the review. Collect one disputed guard or boundary before opening the reference at minute 75.",
     "time": "68\u201375",
     "accent": false
   },
@@ -443,16 +300,43 @@
       ]
     ],
     "notes": "Supply the reference now so all pairs can progress. Explain the abstraction of dispatcher scheduling and audit completion. It is not a mechanically verified translation. The test gate is not part of the reference service model.",
-    "time": "75\u201380",
+    "time": "75\u201376",
+    "accent": false
+  },
+  {
+    "title": "Check",
+    "body": "",
+    "code": "Check(c) ==\n/\\ workerPC[c] = \"check\"\n/\\ IF remaining > 0\n   THEN /\\ workerPC' = [workerPC EXCEPT ![c] = \"audit\"]\n        /\\ UNCHANGED reply\n   ELSE /\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n        /\\ reply' = [reply EXCEPT ![c] = \"full\"]\n/\\ UNCHANGED <<remaining, booked,\n               requests, clientPC, result>>",
+    "table": null,
+    "notes": "Check reads stock and either enters audit or rejects immediately. It does not commit. The audit phase is the remembered successful check; this is the boundary the bug depends on.",
+    "time": "76\u201378",
+    "accent": false
+  },
+  {
+    "title": "Commit",
+    "body": "",
+    "code": "Commit(c) ==\n/\\ workerPC[c] = \"audit\"\n/\\ remaining' = remaining - 1\n/\\ booked' = booked \\cup {c}\n/\\ reply' = [reply EXCEPT ![c] = \"ok\"]\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<requests, clientPC, result>>",
+    "table": null,
+    "notes": "This is the commit extracted from starter.py: audit resumes, stock decreases, the client is booked, and ok is published. There is no post-audit stock guard. The Fixed comparison belongs only to the repair slide; it is not part of the extracted model.",
+    "time": "78\u201380",
+    "accent": false
+  },
+  {
+    "title": "The crucial action boundary",
+    "body": "Check reads availability and enters the audit phase.\n\nCommit resumes after audit and allocates the ticket.\n\nThe model must preserve the state between them.",
+    "code": null,
+    "table": null,
+    "notes": "An atomic reserve model would encode a stronger implementation. Check and Commit must be separate because another handler can act during audit. Commit includes reply publication because there is no further await before put_nowait.",
+    "time": "80\u201381",
     "accent": false
   },
   {
     "title": "Walkthrough: run TLC",
-    "body": "Find the first bad state.\nThen work backwards to both successful checks.",
+    "body": "Place your four-row Python trace beside the TLC log.\nFind the first bad state and trace back to both checks.",
     "code": "python3 tools/run_tlc.py buggy\n\nError: Invariant NoOversell is violated.",
     "table": null,
     "notes": "Actual result from evidence/tlc-buggy.txt. The runner regards this failure as expected. Show the raw log so learners see control state, channels and bookings rather than only the error line. This is a facilitator walkthrough, not a separate workbook exercise.",
-    "time": "80\u201384",
+    "time": "81\u201385",
     "accent": true
   },
   {
@@ -485,8 +369,8 @@
         "\u22121"
       ]
     ],
-    "notes": "These rows summarise states 7, 8 and 9 in the recorded TLC trace. The bad state has booked={c1,c2}. Exact client names and search order may vary. A violation at commit is sufficient; we need not wait for reply consumption.",
-    "time": "84\u201390",
+    "notes": "These rows summarise states 7, 8 and 9 in the recorded TLC trace. The bad state has booked={c1,c2}. Exact client names and search order may vary. A violation at commit is sufficient; we need not wait for reply consumption. Ask pairs which two Python events have occurred by state 7 and which two are still to come.",
+    "time": "85\u201390",
     "accent": false
   },
   {
@@ -499,12 +383,12 @@
     "accent": false
   },
   {
-    "title": "Exercise 3: repair the boundary",
-    "body": "Keep the asynchronous audit.\n\nCheck current stock after it returns.\n\nPerform the check and update without suspension.",
+    "title": "Exercise 3: patch and run",
+    "body": "Keep the audit. Prevent overselling and reply to both clients.\n\nRun your edited starter with --schedule forced.\n\nMark the corresponding change in the model.",
     "code": null,
     "table": null,
-    "notes": "Allow learners to propose a patch before revealing the next slide. Ask what a lock around only the decrement would protect. The key is stale eligibility, not concurrent arithmetic instructions.",
-    "time": "95\u201399",
+    "notes": "Give pairs ten minutes before showing the reference patch. Ask them to keep the async audit and the full reply on rejection, record the replies and stock from their own run, and identify the guard or update that changes in their model.",
+    "time": "95\u2013105",
     "accent": true
   },
   {
@@ -513,7 +397,7 @@
     "code": "await audit.record_attempt(client)\nif inventory.remaining > 0:\n    inventory.remaining -= 1\n    inventory.booked.add(client)\n    outcome = \"ok\"\nelse:\n    outcome = \"full\"\nreplies[client].put_nowait(outcome)",
     "table": null,
     "notes": "Excerpt of the post-audit repair. The initial availability check remains in the complete program. This is atomic only relative to other tasks on the one event loop with no await in the check/update span. A multi-process database deployment requires a different argument.",
-    "time": "99\u2013102",
+    "time": "105\u2013107",
     "accent": false
   },
   {
@@ -521,8 +405,8 @@
     "body": "Fixed = FALSE preserves the bug.\nFixed = TRUE checks stock at commit.",
     "code": "Commit(c) ==\n    /\\ workerPC[c] = \"audit\"\n    /\\ IF ~Fixed \\/ remaining > 0\n          THEN ... reserve and publish ok ...\n          ELSE ... preserve stock, publish full ...",
     "table": null,
-    "notes": "This is the repair comparison, not the extracted model. It adds a post-audit guard through the reference model's Fixed switch; the extracted Commit on slide 18 has no such switch. This is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: ~ is not; \\/ is or; IF ... THEN ... ELSE ... is an expression; ... marks elided actions.",
-    "time": "102\u2013105",
+    "notes": "This is the repair comparison, not the extracted model. It adds a post-audit guard through the reference model's Fixed switch; the extracted Commit on slide 19 has no such switch. This is an abbreviated excerpt, not a runnable replacement. Open the complete action in Reservation.tla. Inspect the unchanged variables and reply branch. Do not just change the config and assume the code matches. Syntax: ~ is not; \\/ is or; IF ... THEN ... ELSE ... is an expression; ... marks elided actions.",
+    "time": "107\u2013108",
     "accent": false
   },
   {
@@ -531,7 +415,7 @@
     "code": "python3 code/reservation.py --mode fixed\npython3 tools/run_tlc.py fixed\npython3 tools/run_tlc.py fixed-3clients\npython3 -m unittest discover -s code -v",
     "table": null,
     "notes": "The default schedule is forced, clients=2, capacity=1. Also run each learner\u2019s edited starter: the provided regression tests exercise the reference file, not their patch. Either client may win.",
-    "time": "105\u2013110",
+    "time": "108\u2013110",
     "accent": false
   },
   {
@@ -616,6 +500,122 @@
     "table": null,
     "notes": "Use participant examples. Avoid promising automatic translation. The reusable workflow is to name the requirement, expose shared state and boundaries, draft a model, review correspondence, inspect a trace, reproduce it and validate a repair. References are in SOURCES.md.",
     "time": "Q&A",
+    "accent": false
+  },
+  {
+    "title": "Notation for this workshop",
+    "body": "",
+    "code": null,
+    "table": [
+      [
+        "Notation",
+        "Read it as"
+      ],
+      [
+        "x'",
+        "x in the next state"
+      ],
+      [
+        "/\\   \\/   ~",
+        "and   /   or   /   not"
+      ],
+      [
+        "UNCHANGED x",
+        "x keeps its current value"
+      ],
+      [
+        "[c \\in Clients |-> value]",
+        "A function indexed by client"
+      ],
+      [
+        "[f EXCEPT ![c] = v]",
+        "f with c mapped to v"
+      ],
+      [
+        "\\E c \\in S : P   /   \\A c \\in S : P",
+        "some / every c in S satisfies P"
+      ],
+      [
+        "IF P THEN a ELSE b",
+        "conditional expression"
+      ],
+      [
+        "Cardinality(S)",
+        "number of elements in S"
+      ],
+      [
+        "Append(q, c), Head(q), Tail(q)",
+        "FIFO sequence operations"
+      ]
+    ],
+    "notes": "Read the table left to right. `!` in `EXCEPT` marks the update path, not negation; negation is `~`. `EXCEPT` builds a new function and does not mutate. `\\E` means there exists; `\\A` means for all. `IF ... THEN ... ELSE ...` is an expression. `Cardinality(S)` counts a finite set. `<<a, b>>` is a tuple, used by `UNCHANGED <<x, y>>`. `[Next]_vars` means a `Next` step or a stutter step. `LET x == e IN P` introduces a local definition. `#` means not equal; `\\cup` is set union; `\\subseteq` is subset. A guard is a conjunct that must hold for the action to be enabled; a disabled action is not an error. Source: https://learntla.com/",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "The model\u2019s state",
+    "body": "",
+    "code": null,
+    "table": [
+      [
+        "Variable",
+        "Meaning"
+      ],
+      [
+        "remaining, booked",
+        "Shared stock and successful client IDs"
+      ],
+      [
+        "requests",
+        "FIFO sequence of client IDs"
+      ],
+      [
+        "clientPC, workerPC",
+        "Per-client control phases"
+      ],
+      [
+        "reply, result",
+        "Pending reply and consumed outcome"
+      ]
+    ],
+    "notes": "A set of booked IDs supports reply identity checks. One reply slot per client is sufficient only because the exercise allows one request per client. workerPC=audit remembers a successful check without an extra eligible variable.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "Dispatch",
+    "body": "",
+    "code": "Dispatch ==\n/\\ Len(requests) > 0\n/\\ LET c == Head(requests) IN\n/\\ workerPC[c] = \"idle\"\n/\\ workerPC' = [workerPC EXCEPT ![c] = \"check\"]\n/\\ requests' = Tail(requests)\n/\\ UNCHANGED <<remaining, booked,\n               clientPC, reply, result>>",
+    "table": null,
+    "notes": "Dispatch removes the FIFO head and starts that handler. It does not touch stock. Point back to Send: one request per client follows from clientPC.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "Receive",
+    "body": "",
+    "code": "Receive(c) ==\n/\\ clientPC[c] = \"waiting\"\n/\\ reply[c] # \"empty\"\n/\\ result' = [result EXCEPT ![c] = reply[c]]\n/\\ reply' = [reply EXCEPT ![c] = \"empty\"]\n/\\ clientPC' = [clientPC EXCEPT ![c] = \"done\"]\n/\\ UNCHANGED <<remaining, booked,\n               requests, workerPC>>",
+    "table": null,
+    "notes": "Receive consumes the mailbox and records the observed result. It does not touch stock. The result variable keeps the reply visible after the mailbox is cleared.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "Next and Spec",
+    "body": "",
+    "code": "Done == \\A c \\in Clients : clientPC[c] = \"done\"\nFinish == Done /\\ UNCHANGED vars\nNext == Dispatch \\/\n        (\\E c \\in Clients : Send(c) \\/ Check(c) \\/\n         Commit(c) \\/ Receive(c)) \\/ Finish\nSpec == Init /\\ [][Next]_vars",
+    "table": null,
+    "notes": "Next is the union of dispatch, one client or handler action, and finish. Spec is Init plus every step being Next or a stutter. There is no fairness here; progress is a separate optional property.",
+    "time": "Reference",
+    "accent": false
+  },
+  {
+    "title": "Invariants",
+    "body": "",
+    "code": "TypeOK ==\n/\\ remaining \\in (-Cardinality(Clients))..Capacity\n/\\ booked \\subseteq Clients\n/\\ requests \\in Seq(Clients)\n/\\ Len(requests) <= Cardinality(Clients)\n/\\ clientPC \\in [Clients -> {\"ready\", \"waiting\", \"done\"}]\n/\\ workerPC \\in [Clients -> {\"idle\", \"check\", \"audit\", \"done\"}]\n/\\ reply \\in [Clients -> {\"empty\", \"ok\", \"full\"}]\n/\\ result \\in [Clients -> {\"none\", \"ok\", \"full\"}]\n\nNoOversell == Cardinality(booked) <= Capacity\nStockNonnegative == remaining >= 0\nAccounting == remaining + Cardinality(booked) = Capacity\nReplySound == \\A c \\in Clients :\n  (reply[c] = \"ok\" \\/ result[c] = \"ok\") => c \\in booked\nFullWhenExhausted == \\A c \\in Clients :\n  (reply[c] = \"full\" \\/ result[c] = \"full\") => remaining <= 0",
+    "table": null,
+    "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
+    "time": "Reference",
     "accent": false
   }
 ]

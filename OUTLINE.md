@@ -13,17 +13,21 @@ Participants will be able to reproduce a check-then-act race, identify suspensio
 | Minutes | Duration | Activity | Slides | Evidence of learning |
 |---|---:|---|---|---|
 | 00–10 | 10 | Scenario, requirements, prediction | 1–4 | State what must never happen |
-| 10–25 | 15 | Read Python and run sequential demo | 5–8 | Identify shared state and the await |
-| 25–40 | 15 | Exercise 1: force and explain the race | 9–11 | Produce two successful reservations |
-| 40–55 | 15 | TLA+ essentials, model actions and boundary | 12–22 | Read Send through invariants |
-| 55–60 | 5 | Break | — | — |
-| 60–80 | 20 | Exercise 2: inventory and extraction | 23–26 | Completed inventory and code-to-model mapping |
-| 80–95 | 15 | Facilitator walkthrough: TLC counterexample | 27–29 | Explain both stale checks |
-| 95–110 | 15 | Exercise 3: repair code and model | 30–33 | Same schedule fails before, passes after |
-| 110–120 | 10 | Bounds, transfer and exit exercise | 34–36 | Correctly qualify the result |
-| 120–165 | 45 | Questions and optional deeper examples | 37–40 | Apply the method to participants' systems |
+| 10–16 | 6 | Read the Python and predict both schedules | 5–6 | Write down expected replies and stock |
+| 16–31 | 15 | Exercise 1 in pairs | 7 | Record the forced interleaving and explain the sequential result |
+| 31–40 | 9 | Compare traces and requirements | 8–11 | Identify two violated requirements and one that still holds |
+| 40–45 | 5 | Exercise 2, Stage 1 inventory | 12 | Cite Python spans and give a critical-window witness |
+| 45–55 | 10 | State transitions and one worked action | 13–14 | Read the guard, updates and frame of Send |
+| 55–60 | 5 | Break | — | Keep the Stage 1 inventory for the draft |
+| 60–75 | 15 | Exercise 2, Stage 2 draft and peer review | 15–16 | Map source spans to actions with inventory IDs and state two assumptions |
+| 75–80 | 5 | Release the reference and compare the handler actions | 17–19 | Explain how the model remembers the outcome of the check |
+| 80–95 | 15 | Facilitator walkthrough of the TLC counterexample | 20–23 | Match states 7–9 to the four Python events |
+| 95–105 | 10 | Exercise 3 in pairs | 24 | Run the edited starter under the forced schedule and identify the model change |
+| 105–110 | 5 | Compare repairs and check the fixed model | 25–27 | Compare replies, stock and TLC results |
+| 110–120 | 10 | Bounds, transfer and exit exercise | 28–30 | Qualify the finite check |
+| 120–165 | 45 | Questions and optional examples | 31–34 | Apply the method to participants' systems |
 
-For the 20-minute extraction block: 5 minutes for the Stage 1 inventory, 5 minutes for the Stage 2 draft, 7 minutes for review, 3 minutes to reconcile with the reference. Do not spend the whole block repairing generated syntax. Switch to the supplied reference at minute 75 if needed.
+Exercise 2 uses 20 minutes of pair work across the break: five for inventory, eight for drafting and seven for review. At minute 75, supply the reference even if a draft has syntax errors. Slides 35–40 are available for lookup. Slide 35 covers notation and slides 36–40 give further reference-model detail.
 
 ## Pedagogical choices
 
@@ -39,7 +43,7 @@ For the 20-minute extraction block: 5 minutes for the Stage 1 inventory, 5 minut
 
 ## Preparation and materials
 
-Projector, editor with a large font, terminal, pack extracted locally, and optionally an LLM. Prepare three terminal tabs for Python, TLC and source. Keep `evidence/` available if a live run fails. Do not give learners the reference answer until they have identified the race. The starter and specification are sufficient for the extraction prompt.
+Projector, editor with a large font, terminal, pack extracted locally, and optionally an LLM. Prepare three terminal tabs for Python, TLC and source. Keep `evidence/` available if a live run fails. Do not give learners the reference answer until minute 75, after the draft and peer review. The starter and specification are sufficient for the extraction prompt.
 
 ## Assessment
 

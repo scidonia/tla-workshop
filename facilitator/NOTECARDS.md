@@ -57,90 +57,54 @@ answer point.
 - Do not reveal the await boundary or repair yet.
 - Watch: “two successes” is the business failure; winner is unspecified.
 
-## Card 2 — 10–25, slides 5–8
+## Card 2 — 10–31, slides 5–7
 
-- Say: clients → request queue → dispatcher → handler → reply mailbox.
-- Say: synchronous code between awaits is atomic on one event loop.
-- Open: Starter server/client; Starter check/await/commit; audit gate.
-- Run: `python3 code/starter.py --schedule sequential`.
-- Ask: which objects are shared? which values are local? where can another task run?
-- Point: `eligible` is local; `trace` is diagnostic; the GIL is irrelevant.
-- Watch: do not call `await` the bug; it is the boundary that exposes it.
+- Trace the request and reply through the service. Show the handler.
+- On slide 6, ask for replies and final stock for **both** schedules. Wait for pairs to write their predictions.
+- Leave slide 7 up for fifteen minutes. Pairs run both commands, record four events and explain the sequential result.
 
-## Card 3 — 25–40, slides 9–11
+## Card 3 — 31–40, slides 8–11
 
-- Say: the forced gate is test instrumentation, not product behaviour.
-- Open: Workbook Exercise 1; Starter audit gate.
-- Run: `python3 code/starter.py --schedule forced`.
-- Ask: which requirement fails? Does accounting fail? (No: `-1 + 2 = 1`.)
-- Point: two successful checks, two commits; stock `-1`; replies both `ok`.
-- Watch: winner order varies; the gate does not invent shared state.
+- Ask for one pair's trace, then show the sequential output and the await.
+- Which two requirements fail? Which equation still holds at stock −1?
+- Keep the trace open for the inventory and the TLC walkthrough.
 
-## Card 4 — 40–55, slides 12–22
+## Card 4 — 40–55, slides 12–14
 
-- Say: a state is an assignment; a transition is one task’s step; a schedule is a path.
-- Say: two tasks with two steps each give six paths; three give 90; five give 113,400.
-- Say: Check and Commit are separate actions because an await separates them.
-- Open: slide 12 state diamond and lattice; slide 13 notation; slides 16–21 model actions;
-  [Send / Check / Commit](https://github.com/scidonia/tla-workshop/blob/reference/models/Reservation.tla#L18-L54).
-- Point: slide 15 Send; 16 Dispatch; 17 Check; 18 Commit; 19 Receive; 20 Next/Spec; 21 invariants.
-- Ask: what differs between the two paths? why is `x = 1` with “A done” not the same state as “B done”?
-- Watch: `EXCEPT`, `UNCHANGED`, `/\`, guards; do not teach all temporal logic.
+- Start Exercise 2. Open the Stage 1 prompt, spec and starter. Allow five minutes for the four tables.
+- Ask for the source span and scheduling site behind one row of the Python trace.
+- Use the state diamond and lattice, then read Send together. Find its guard, updates and unchanged variables. Slide 35 is the notation lookup.
 
-## Card 5 — 55–60, break (no slide)
+## Card 5 — 55–60, break
 
-- Say: resume at 60; next is inventory and extraction.
-- Open: Stage 1 inventory prompt; Stage 2 extraction prompt; Model review.
-- Help anyone whose setup failed; keep the reference model closed.
+- Resume with the Stage 1 inventories. Have the Stage 2 prompt and review rubric ready.
 
-## Card 6 — 60–80, slides 23–26
+## Card 6 — 60–80, slides 15–19
 
-- Say: Stage 1 inventory first; then Stage 2 model. Attach only Spec, starter, inventory.
-- Open: Workbook Exercise 2; Inventory prompt; Stage 2 prompt; Model review.
-- Ask: which action maps to which code span? what decision crosses the await?
-- Watch: atomic Reserve; invented fresh check; `NoOversell` as a guard; merged Check/Commit.
-- At minute 75: open Mapping and reference model; all pairs continue from reference.
-- Say: the Stage 2 response must restate S1–S6 before the TLA+ files.
+- At 60, start the draft using the spec, starter and inventory. Map spans by ID and record two abstraction assumptions.
+- At 68, exchange drafts. Can the two handlers in the Python trace take the same steps in this model?
+- At 75, release the mapping and reference model. Show the map, Check and the buggy Commit. Ask how a successful check is remembered.
 
-## Card 7 — 80–95, slides 27–29
+## Card 7 — 80–95, slides 20–23
 
-- Say: walk through the TLC result; this is a facilitator demo, not a separate workbook exercise.
-- Say: find first bad state; work backwards to both checks.
-- Open: Buggy config; TLC runner; TLC buggy log; Trace.
-- Run: `python3 tools/run_tlc.py buggy` on `reference`.
-- Ask: where did each handler check? where did it commit? why are both replies `ok`?
-- Point: state 7 both in audit; state 8 first commit; state 9 second commit, stock `-1`.
-- Watch: exact trace order may differ; the first violating state is enough.
+- Run `python3 tools/run_tlc.py buggy` on `reference`. Open the buggy log and trace.
+- Match the pairs' four Python events to TLC states 7–9. What has happened by state 7? Which commit first violates NoOversell?
 
-## Card 8 — 95–110, slides 30–33
+## Card 8 — 95–110, slides 24–27
 
-- Say: Exercise 3. Keep the audit; recheck stock after it returns; check and update without suspension.
-- Open: Fixed handler; Commit in reference model; Guide repair section.
-- Run: `python3 code/reservation.py --mode fixed --schedule forced`;
-  `python3 -m unittest discover -s code -v`;
-  `python3 tools/run_tlc.py fixed`; `fixed-3clients`.
-- Ask: why is a lock around only the decrement insufficient? Why does a full lock deadlock with the all-clients gate? Does this fix multi-process?
-- Point: no await between recheck and mutation; the winner is unspecified.
-- Watch: do not claim a local lock fixes a database.
+- Leave slide 24 up until minute 105. Pairs patch and run their own starter with `--schedule forced`. Ask them to mark the matching model change.
+- At 105, show the fixed handler and model guard. Check one success, one rejection and stock zero.
+- Run the fixed configs and reference regression suite shown on slide 27. The suite exercises `reservation.py`; check the participants' own run separately.
 
-## Card 9 — 110–120, slides 34–36
+## Card 9 — 110–120, slides 28–30
 
-- Say: this is a finite check of this model and configuration, not a proof.
-- Open: Results; Model review honest wording; Spec scope.
-- Ask the exit questions: atomic Reserve? two processes? what does TLC establish?
-- Answer cues:
-  - Atomic Reserve removes the suspension boundary; it models a stronger implementation.
-  - Two processes break the one-event-loop assumption; use a database atomic update/transaction.
-  - TLC explored these clients and this capacity; it did not prove arbitrary clients or code/model correspondence.
-- Watch: no “proves the Python correct”.
+- Open Results and the scope in Spec. Ask what the finite check establishes.
+- At 115, give pairs the exit questions. Collect answers before discussing the atomic Reserve, the one-event-loop assumption and the bounds of the checked configurations.
 
-## Card 10 — 120–165, slides 37–40
+## Card 10 — 120–165, slides 31–34 and appendix
 
-- Say: Q&A split: trace/notation, model fidelity, applying the method.
-- Open: Guide Q&A; optional fairness config; lock alternative slide.
-- Ask: retries? audit failure? database? network? arbitrary clients?
-- Point: model additions bring new obligations; fairness is not a safety fix.
-- Watch: time; use optional slides only when relevant.
+- Invite questions on the trace, model fidelity and applications. Open the fairness, lock or extension slide if the topic comes up.
+- For lookup, slide 35 has the notation, 36 the model state, 37 dispatch, 38 receipt, 39 Next and Spec, and 40 invariants.
 
 ## If something fails
 
