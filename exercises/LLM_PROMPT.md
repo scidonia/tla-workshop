@@ -1,35 +1,53 @@
-# Reusable extraction prompt
+# Stage 2 · Generate the TLA+ implementation model
 
-Before extraction, generate the shared-state and suspension-point inventory with [`INVENTORY_PROMPT.md`](INVENTORY_PROMPT.md). Attach that completed inventory here.
-
-Start a fresh chat. Attach only `SPEC.md` and `code/starter.py`. Do not attach the reference model, fixed implementation, trace, or this pack's answers. Save the exact prompt, model name/version, settings if available, date, and unedited answer. Repeatability means reproducible review and checking, not guaranteed identical LLM text.
-
-Copy the following:
+Start a fresh chat. Attach exactly three inputs: `SPEC.md`, `code/starter.py`, and the **completed inventory** produced with [the Stage 1 prompt](INVENTORY_PROMPT.md). Keep the reference model, fixed code, and example traces out of the chat. Copy the prompt below. Save the inputs, prompt, model name/version, available settings, date, and unedited response with your attempt.
 
 ---
 
-Extract an implementation model in executable TLA+ from the attached Python code and specification. The goal is to discover whether the code satisfies the specification. Preserve the code's actual behaviour, including mistakes. Do not repair it during extraction.
+Generate a runnable TLA+ model of the ungated service in `code/starter.py`. Use the Python for transitions, `SPEC.md` for the supported environment and properties, and the inventory as the proposed mapping between them. Preserve the implementation as written.
 
-Environment: one asyncio event loop, one request per uniquely identified client, reliable unbounded FIFO request queue, a per-client reply mailbox, no exceptions, retries, cancellation or crashes. Audit can suspend and later complete. Model arbitrary completion order rather than wall-clock time. Model the ungated service, not the test-only forced barrier. Use two clients and capacity one initially.
+**Check the inventory against the source.** Keep its row IDs. Report only discrepancies or omissions that affect state, guards, scheduling, updates, or observable outcomes. For each, cite the Python statement and say what the model will encode. Identify any unresolved ambiguity and the assumption used to proceed.
 
-Before generating TLA+, produce:
-1. A table of shared state, per-client control state and channels.
-2. Every relevant guard and every actual or possible suspension point.
-3. Proposed atomic actions with a corresponding code span and rationale.
-4. Explicit abstraction choices and assumptions, especially scheduler behaviour.
+**Specify the properties first.** Before the files, restate the safety requirements S1–S6 from `SPEC.md` in this table:
 
-Then return a complete module `Extracted.tla` and `Extracted.cfg`, using only standard modules such as Integers, Sequences and FiniteSets. Include Init, Next, Spec, TypeOK, NoOversell and StockNonnegative. Use a sequence for requests and a function for per-client reply mailboxes. Give every variable a next-state assignment or UNCHANGED clause in every action. Represent control flow explicitly so a branch decision made before an await survives the await.
+| ID | English requirement | TLA+ predicate or structural argument | What is counted or observed | Kind |
+|---|---|---|---|---|
 
-Do not invent a lock, transaction, post-await recheck, duplicate suppression or fairness assumption for safety. Do not merge code on opposite sides of the audit await into one atomic transition. Do not encode NoOversell as a guard that prevents the implementation from violating it. Allow intended completion without suppressing all deadlock checking.
+Use the exact meaning of `SPEC.md`; do not strengthen or weaken a requirement. The inventory supplies transitions, not requirements. Mark `TypeOK` separately as a modeling invariant, not a requirement. S6 is a structural obligation; explain which transitions enforce it. Keep P1 and fairness out of the safety configuration. If a property cannot be expressed as a state invariant, say why and give the transition argument; do not replace it with a weaker invariant. Any property not checked by TLC must be marked unverified.
 
-Finally, give the TLC command and a code/action correspondence review. Report any ambiguity. Do not say the model passes, fails or proves the Python code correct unless supported by an actual checker run. Do not change the specification to make it pass.
+**Return two complete files** in separate, labelled code blocks.
+
+1. `Extracted.tla` — module `Extracted`, using standard TLA+ modules. Parameterize it by a finite nonempty set of client IDs and a nonnegative initial capacity. Define `Init`, `Next`, `vars`, and `Spec`. Give every action a next-state assignment or an `UNCHANGED` clause for every variable.
+2. `Extracted.cfg` — a runnable TLC safety configuration with two distinct clients and capacity one. Select `SPECIFICATION Spec` and explicitly list the invariants to check.
+
+**Build actions from the inventory.**
+
+- Represent the FIFO request channel as a sequence and reply mailboxes as a function indexed by client. Preserve send, dispatch, handler execution, and client receipt. One request per client should follow from client control flow. Keep client and handler control distinct and stock shared across handlers.
+- Place action boundaries at possible transfers of control. A ready operation may continue in the same turn. Preserve each branch decision across suspension and read mutable operands at the point where Python uses them. If a split introduces an interleaving, or a merge removes one, state the affected observation and justify the abstraction for the properties being checked.
+- Model scheduling and audit resumption without wall-clock time or the forced test gate. Include only source-backed guards and updates. Leave repairs for the repair exercise.
+- Define normal completion from finished work and delivered outcomes. Enable an explicit unchanged step there. Keep TLC deadlock checking enabled so a stranded request or handler remains observable.
+
+**Check the requirements independently.** Define `TypeOK` separately as the representation and domain invariant. Define `NoOversell` (S1) and `StockNonnegative` (S2). Count successful reservations when recorded, even if a reply is still queued. Give stock an integer type that admits negative values. Define and configure checks for accounting (S3), honest replies (S4), and justified rejection (S5), including replies already consumed. For S6, explain which transitions enforce each at-most-once obligation. A set of booked IDs alone cannot reveal a repeated booking of the same ID. Keep safety predicates out of action guards, state constraints, and terminal conditions. Reserve P1 and its fairness assumptions for the optional progress exercise.
+
+**Return a compact correspondence review** after the files:
+
+| TLA+ action | Inventory span / scheduling IDs | Python site | Guard, reads, and updates | Scheduling abstraction |
+|---|---|---|---|---|
+
+Account for every product span and identify omitted instrumentation or diagnostics. For each critical-window ID, give the corresponding action sequence and client identities, or identify the transition that prevents it. Distinguish a source-derived schedule from a TLC trace.
+
+Give the TLC command for running the two files from the repository root with the workshop jar. If you run TLC, report the exact command, configuration, and observed result, including the first reported violation or tool error. Otherwise mark the files **unverified**. Scope any checker result to the model and configuration actually run.
 
 ---
 
-## Follow-up after a parser error
+## Checking the generated files
 
-Attach the exact TLC output. Ask for a syntax-only repair and a diff. Re-review guards and atomicity after every edit. If a semantic change is necessary, require an explanation rather than accepting it as a syntax fix.
+Save both files in the repository root. With the setup in [SETUP.md](../SETUP.md), run:
 
-## Follow-up after a counterexample
+```sh
+java -cp "${TLA_JAR:-tools/tla2tools.jar}" tlc2.TLC -workers 1 -config Extracted.cfg Extracted.tla
+```
 
-Ask: “Map each transition to the original Python. Is this schedule compatible with the stated environment? Identify any abstraction that might make this a false positive. Propose a deterministic code-level reproduction before suggesting a repair.”
+- **Parser or configuration error:** Supply the exact diagnostic and request the smallest correcting diff. Review any change to a guard, update, or action boundary as a semantic change.
+- **Counterexample:** Map the trace back to inventory IDs and Python statements. Identify the first violated requirement and whether each interleaving is feasible in the ungated service. Reproduce the schedule or explain the abstraction that admits it before proposing a repair.
+- **No violation reported:** Check which invariants TLC actually evaluated. Replay the inventory's critical-window witnesses against the action guards and identify any step the model rules out.
