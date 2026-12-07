@@ -50,6 +50,7 @@ Sequential execution gives one success and one rejection. Forced concurrent exec
 | `exercises/LLM_PROMPT.md` | Stage-2 TLA+ extraction prompt |
 | `exercises/MODEL_REVIEW.md` | Semantic review checklist and scoring rubric |
 | `facilitator/GUIDE.md` | Teaching script, answers, troubleshooting and Q&A |
+| `facilitator/NOTECARDS.md` | Short per-block cues, file/line links and timing |
 | `facilitator/MAPPING.md` | Code/action mapping and abstraction justification |
 | `facilitator/TRACE.md` | A short pedagogical counterexample |
 | `facilitator/SLIDES.md` | Slide text and speaker notes, usable as a backup |
