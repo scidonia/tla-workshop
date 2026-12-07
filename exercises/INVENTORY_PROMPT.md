@@ -1,106 +1,63 @@
-# Inventory-generation prompt
+# Stage 1 · Inventory the Python concurrency
 
-Use this before `LLM_PROMPT.md`. It produces the shared-state, suspension-point,
-atomic-span and critical-window inventory that a TLA+ model must preserve.
-Attach only `SPEC.md` and `code/starter.py`; do not attach the reference branch.
-
-Copy the following:
+Start a fresh chat. Attach only `SPEC.md` and `code/starter.py`. Copy the prompt below and save the resulting inventory for Stage 2.
 
 ---
 
-You are auditing a Python asyncio program so its concurrency behaviour can be
-modelled in TLA+.
+Read `code/starter.py` and `SPEC.md`. Produce a source-cited inventory from which a reviewer can reconstruct the interleavings of the ungated service. Use the Python code for behaviour and the spec for environment assumptions and requirements. Record a requirement as a guard only where the code tests it. Do not use a reference TLA+ model or answer key, do not write TLA+, and do not propose repairs; stop at the inventory.
 
-Inputs: SPEC.md and code/starter.py. Use only these files. Do not use a
-reference TLA+ model, an answer key, or an external description of the bug.
-Do not write TLA+ yet. Produce an inventory only.
+Assume one process and one event loop unless `SPEC.md` says otherwise. Statements between yields are atomic with respect to other tasks. An await may complete immediately or suspend.
 
-Goal
-Identify every piece of shared state, every suspension point, every atomic
-span, and every guard that a faithful TLA+ model must preserve.
+For each point where another task can run, answer three questions. What has this task already decided? What can another task change? What will the first task read or do when it resumes?
 
-Scope and rules
-- Inventory the implementation as written, including mistakes. Do not repair
-  it, and do not add locks, transactions, rechecks, retries, or duplicate
-  suppression.
-- Assume one process and one asyncio event loop unless SPEC.md says otherwise.
-- Synchronous code between awaits is atomic with respect to other tasks.
-- An await may or may not suspend. Say "always", "sometimes", or "never", and
-  give the reason. An await on an already-ready queue may not suspend.
-- A shared object is any object reachable by more than one task. Classify each
-  as product state, test instrumentation, or diagnostics.
-- Do not treat a test-only gate, barrier, or schedule as product behaviour.
-  Mark it as instrumentation and exclude it from the product inventory.
-- Include `create_task`, `gather`, `wait_for`, event operations, and queue
-  operations even when they are not written with `await`.
-- Cite the function and line reference for every row. If a line number is not
-  available, cite the function and the surrounding statement.
-- Mark uncertainty explicitly. Do not guess a guard or a write.
-- Do not conflate client-side control state with handler-side control state.
-- Do not merge separate atomic spans because the intended repair would make
-  them one span.
+Return the four tables below. Give each row an ID. Cite `function:line` or the function and a short source fragment. Refer to earlier rows by ID.
 
-Output
-Start with a short "Critical windows" summary, then the tables below.
+### 1. State and channels
 
-1. Shared state
-   Columns: ID | Object/field | Type | Initial value | Read at | Written at |
-   Product / test / diagnostic | Notes
+| ID | Object, field, channel, or local | Owner or sharing tasks | Initial value | Read at | Written at | Role |
+|---|---|---|---|---|---|---|
 
-2. Channels and queues
-   Columns: ID | Channel | Producer | Consumer | Ordering and capacity |
-   Send site | Receive site | Suspension behaviour
+Include shared state and task-local values or branch choices needed to explain later behaviour. Distinguish client, server, and handler state. For each channel, identify its endpoints, ordering, and capacity. Mark initialization-only writes. Use the Role column to classify each entry as product state, test instrumentation, diagnostics, or local decision.
 
-3. Per-task control state
-   Columns: ID | Task | State or local | Values | Set at | Read at |
-   Must survive an await? | Why it matters
+### 2. Scheduling sites
 
-4. Async points
-   Columns: ID | Site | Await or async operation | Suspends? |
-   Shared state touched | Atomic span before | Atomic span after | Notes
+| ID | Task and source site | Operation | Does the caller yield? | Condition and effect | Scope |
+|---|---|---|---|---|---|
 
-   Cover every await, async for, async with, create_task, gather, wait_for,
-   event wait/set, queue get/put, and sleep. Classify each as a channel receive,
-   channel send, external suspension, join, or orchestration.
+Cover every await and every operation that spawns, wakes, joins, or cancels a task, sends or receives a message, or enforces a timeout. Classify the caller on the reachable path as **always yields**, **yields if …**, or **continues**. Identify any task the operation makes runnable. Follow awaited helpers to the underlying operation and cross-reference both sites when they describe one suspension. Use the Scope column to mark product behaviour, test gates, driver schedules, and cleanup.
 
-5. Atomic spans
-   Columns: ID | Span | Code sites | Guard | Writes | Variables left unchanged |
-   Candidate TLA+ action | Source-fidelity note
+### 3. Atomic spans
 
-   An atomic span is a maximal sequence of statements with no suspension point
-   between them. Include the branch condition that controls the span. Do not
-   add `UNCHANGED` variables that the span actually writes.
+| ID | Task and source path | Entry condition | Reads and decisions | Writes and sends | Next control point |
+|---|---|---|---|---|---|
 
-6. Critical windows
-   Columns: ID | Read site | Suspension site | Write site |
-   Why the read can be stale | Concrete code-level schedule or witness
+Trace each reachable product branch. Group statements that execute in the same task without yielding. At an await that can complete immediately, show the uninterrupted path and the suspended path wherever each is feasible. A helper call, branch, or loop iteration can fall inside a span.
 
-   A critical window is a read of shared state before a suspension and a write
-   after it where the write relies on the earlier read. List every one, not
-   only the one you think is the bug.
+For each entry condition, say where it was evaluated. If an earlier branch determines the continuation, record that choice. For each update, identify which values the task reads at the update itself.
 
-7. Guards and control flow
-   Columns: Action or span | Guard | Branch outcome | Source site
+### 4. Critical windows
 
-8. Assumptions and exclusions
-   List what the inventory assumes: scheduling, audit completion, failure
-   model, cancellation, fairness, bounds. List what is outside the supplied
-   environment.
+| ID | Earlier observation or decision | Yield site | Intervening action | Later use | Feasible schedule |
+|---|---|---|---|---|---|
 
-9. Self-check
-   - Every await and async operation in the file appears in table 4.
-   - Every shared object in table 1 has at least one reader and one writer.
-   - Every critical window in table 6 names both its read and its write.
-   - Every row has a source reference.
-   - No test-only gate is presented as product state.
-   - No TLA+, repair, or correctness verdict is included.
+List each distinct case where a task acts on an earlier observation that another task can invalidate while the first is suspended. Give the shortest schedule that shows the dependency, using task instances and span IDs. State what the first task carries across the suspension and what it reads afresh. Each schedule must be possible with the test gate disabled. Label a schedule reasoned from the source as a `reasoned witness`; if you ran it, label it an `executed witness` and give the command.
 
-Stop after the inventory. If something cannot be determined from the supplied
-files, say so rather than filling it in.
+Finish with assumptions, exclusions, and unresolved questions. Cite scheduling assumptions, bounds, and excluded failures. Identify any fairness or eventual-completion assumptions used for progress.
+
+Before stopping, check:
+- every scheduling site maps to a product span or a named exclusion;
+- every await and async operation is in the scheduling table;
+- every shared object has a read and a write;
+- every critical window has a witness;
+- every witness is possible with the test gate disabled;
+- no test gate is presented as product state.
+
+Stop at the inventory. Leave TLA+, repairs, and correctness verdicts for later stages.
 
 ---
 
 ## Stage 2
 
-Attach the completed inventory with `SPEC.md` and `code/starter.py`, then use
-`LLM_PROMPT.md` to produce the TLA+ module and configuration.
+Start a fresh chat with the completed inventory, `SPEC.md`, and `code/starter.py`. Use `LLM_PROMPT.md` to generate the model. Ask the extractor to check the inventory against the source, report discrepancies affecting guards, updates, or scheduling, and map each TLA+ action to its span IDs. Any split or merge that changes where tasks can interleave needs a justification.
+
+*Copyright 2026 Scidonia Limited. Licensed under CC BY 4.0 for documentation and slides.*
