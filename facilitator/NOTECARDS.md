@@ -67,7 +67,7 @@ answer point.
 
 - Ask for one pair's trace, then show the sequential output and the await.
 - Which two requirements fail? Which equation still holds at stock −1?
-- Keep the trace open for the inventory and the TLC walkthrough.
+- Keep the trace open for the inventory and the TLC walkthrough. The race sequence is slide 42.
 
 ## Card 4 — 40–55, slides 12–17
 
@@ -104,7 +104,7 @@ answer point.
 ## Card 10 — 120–165, slides 34–37 and appendix
 
 - Invite questions on the trace, model fidelity and applications. Open the fairness, lock or extension slide if the topic comes up.
-- For lookup, slide 13 has the notation; appendix 33-41 is the complete model in order (state, Init, Send, Dispatch, Check, Commit, Receive, Next/Spec, invariants).
+- For lookup, slide 13 has the notation; appendix 33-41 is the complete model in order; slide 42 is the race sequence (state, Init, Send, Dispatch, Check, Commit, Receive, Next/Spec, invariants).
 
 ## If something fails
 

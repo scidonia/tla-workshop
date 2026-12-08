@@ -20,14 +20,14 @@ Participants will be able to reproduce a check-then-act race, identify suspensio
 | 45–55 | 10 | State transitions and notation | 13–14 | Read notation and the state transition |
 | 55–60 | 5 | Break | — | Keep the Stage 1 inventory for the draft |
 | 60–75 | 15 | Exercise 2, Stage 2 draft and peer review | 15–16 | Map source spans to actions with inventory IDs and state two assumptions |
-| 75–80 | 5 | Release the reference and walk the complete model in order | 17; appendix 33–41 | Trace Init through Send, Dispatch, Check, Commit, Receive, Next/Spec and invariants |
+| 75–80 | 5 | Release the reference and walk the complete model in order | 17; appendix 33–42 | Trace Init through Send, Dispatch, Check, Commit, Receive, Next/Spec and invariants |
 | 80–95 | 15 | Facilitator walkthrough of the TLC counterexample | 18–21 | Match states 7–9 to the four Python events |
 | 95–105 | 10 | Exercise 3 in pairs | 22 | Run the edited starter under the forced schedule and identify the model change |
 | 105–110 | 5 | Compare repairs and check the fixed model | 23–25 | Compare replies, stock and TLC results |
 | 110–120 | 10 | Bounds, transfer and exit exercise | 26–28 | Qualify the finite check |
-| 120–165 | 45 | Questions and optional examples | 29–32; appendix 33–41 | Apply the method to participants' systems |
+| 120–165 | 45 | Questions and optional examples | 29–32; appendix 33–42 | Apply the method to participants' systems |
 
-Exercise 2 uses 20 minutes of pair work across the break: five for inventory, eight for drafting and seven for review. At minute 75, supply the reference even if a draft has syntax errors. Slides 13–14 cover notation and the state-transition diagram. The complete model, in order, is appendix 33–41: state, Init, Send, Dispatch, Check, Commit, Receive, Next/Spec, invariants.
+Exercise 2 uses 20 minutes of pair work across the break: five for inventory, eight for drafting and seven for review. At minute 75, supply the reference even if a draft has syntax errors. Slides 13–14 cover notation and the state-transition diagram. The complete model, in order, is appendix 33–41: state, Init, Send, Dispatch, Check, Commit, Receive, Next/Spec, invariants. Slide 42 is the race-window sequence.
 
 ## Pedagogical choices
 

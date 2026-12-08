@@ -604,3 +604,21 @@ FullWhenExhausted == \A c \in Clients :
 ```
 
 **Speaker notes:** TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.
+
+## 42. The race window
+**Timing:** 31-40
+
+```mermaid
+sequenceDiagram
+    participant H1 as Handler c1
+    participant H2 as Handler c2
+    participant I as Inventory
+    H1->>I: check remaining=1; eligible=True
+    H2->>I: check remaining=1; eligible=True
+    Note over H1,H2: both handlers suspend at the audit await
+    H1->>I: commit: remaining=0; booked={c1}
+    H2->>I: commit: remaining=-1; booked={c1,c2}
+    Note over I: both replies are ok; capacity is 1
+```
+
+**Speaker notes:** The sequence is the guide race diagram. H1 and H2 both read remaining=1 and remember eligibility. Both suspend at the audit await. H1 commits first, remaining 1->0. H2 resumes with the stale decision, commits, remaining 0->-1, and both replies are ok.

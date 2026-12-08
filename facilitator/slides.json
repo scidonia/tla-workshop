@@ -638,5 +638,14 @@
     "notes": "TypeOK is the representation domain, not a safety requirement. The five requirements are NoOversell, StockNonnegative, Accounting, ReplySound, and FullWhenExhausted. In the bad state, Accounting still holds: -1 + 2 = 1.",
     "time": "Reference",
     "accent": false
+  },
+  {
+    "title": "The race window",
+    "body": "H1 and H2 both check remaining=1, both suspend at the audit await, then commit 0 and -1.",
+    "code": null,
+    "table": null,
+    "notes": "The sequence is the guide race diagram. H1 and H2 both read remaining=1 and remember eligibility. Both suspend at the audit await. H1 commits first, remaining 1->0. H2 resumes with the stale decision, commits, remaining 0->-1, and both replies are ok.",
+    "time": "31-40",
+    "accent": false
   }
 ]
