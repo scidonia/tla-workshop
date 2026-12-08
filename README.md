@@ -55,7 +55,7 @@ Sequential execution gives one success and one rejection. Forced concurrent exec
 | `facilitator/MAPPING.md` | Code/action mapping and abstraction justification |
 | `facilitator/TRACE.md` | A short pedagogical counterexample |
 | `facilitator/SLIDES.md` | Slide text and speaker notes, usable as a backup |
-| `facilitator/vericoding-slides.pptx` | Editable 42-slide deck with speaker notes |
+| `facilitator/vericoding-slides.pptx` | Editable 41-slide deck with speaker notes |
 | `evidence/` | Actual demonstration and model-checking output |
 | `SOURCES.md` | Official references and provenance |
 

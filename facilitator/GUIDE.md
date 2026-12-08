@@ -14,7 +14,7 @@ Show the server and handler on slides 5–6. Ask pairs to predict replies and fi
 
 ## 31–40: debrief Exercise 1
 
-Ask for a pair's trace before showing slides 8–11. The forced audit gate selects a possible completion schedule. Both handlers read stock 1, remember eligibility and decrement. NoOversell and StockNonnegative fail. Accounting holds, as does ReplySound because both successful replies correspond to bookings. Keep the four-row trace on the worksheet. The same sequence is slide 42.
+Ask for a pair's trace before showing slides 8–11. The forced audit gate selects a possible completion schedule. Both handlers read stock 1, remember eligibility and decrement. NoOversell and StockNonnegative fail. Accounting holds, as does ReplySound because both successful replies correspond to bookings. Keep the four-row trace on the worksheet. The same sequence is slide 10.
 
 The race window:
 
